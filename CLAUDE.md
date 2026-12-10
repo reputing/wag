@@ -1,0 +1,64 @@
+# wag.moe, for an agent working in this repo
+
+The website for wag, an all-purpose Discord bot. Vite 8, React 19, TypeScript strict, Tailwind v4,
+framer-motion, Lenis, Radix, cmdk, and one Cloudflare Worker. `README.md` has the map and the commands.
+
+## Verification
+
+```bash
+npm run typecheck    # app, worker and vite config
+npm run build        # check:copy + typecheck + vite build
+```
+
+There is no test suite. Do not invent `npm test`. Say which checks you ran. For anything visual, look at it:
+Playwright and Chromium are installed in the sandbox, so screenshot day and night at 1440 and 390 and read them
+before you say it is done. Batch the checks at the end of a piece of work instead of looping on them.
+
+## Rules the owner gave, each one out loud
+
+- **No em dashes, en dashes or look-alikes.** `npm run check:copy` enforces it across the repo.
+- **Copy is lowercase, short and warm.** Buttons say what they do. No filler and no disclaimers: a
+  "not affiliated with discord" line was rejected as pointless. Samples are labelled "sample", never passed off as real.
+- **No drawn objects.** A hanging dog tag, a collar band, a glossy coin, a pink strap and a bead chain were each
+  called ugly and AI. The owner will supply art later (`src/assets/mascot/`). Type, colour, motion and layout
+  carry the design. Do not draw a puppy or props, and do not bring any of those back.
+- **The whole page moves**, and something follows you as you scroll (`ScrollPaw`). The playground is a pinned
+  scroll sequence. Every animation must stop under `prefers-reduced-motion` and the "wiggles off" preference
+  (`[data-motion="off"]`).
+- **Not generic SaaS.** Hard offset shadows, ink outlines, scalloped section edges, jelly buttons. Glass is only for
+  frames (the rail, the dock, pop-ups), never for body content.
+- 44px touch targets. No spinning gradient borders. No empty space for its own sake.
+- **wag has its own Discord app.** The sandbox environment may hold `DISCORD_*` and `STRIPE_*` values that belong
+  to a different project. Never use or print them. The invite stays empty until wag's own application id is set.
+
+## Things that cost time
+
+1. The base layer has `img, svg { max-width: 100% }`. An absolutely placed svg inside a zero-width parent collapses to nothing. Give it `max-w-none`.
+2. Big outlined type uses `inkRing()` (`src/lib/outline.ts`) as a text-shadow. `-webkit-text-stroke` joins with a spiky miter and `stroke-linejoin` does nothing on HTML text.
+3. framer-motion adds `tabindex="0"` to anything with `whileTap`. On decoration that is `aria-hidden`, pass `tabIndex={-1}` or axe fails it.
+4. Use `overflow-x: clip`, never `hidden`, on ancestors of the pinned playground. `hidden` makes a scroll container and breaks `position: sticky`.
+5. A single column phone grid must be `grid-cols-[minmax(0,1fr)]`. Otherwise one wide child props the track open past the screen.
+6. Night theme: `--paper` and `--cream` go dark at night, so they are not "cream". Words on `--t-*` tint fills use `text-ink`. Words on bright fills (cherry, sun) use `text-on-accent`. Check contrast in both themes (axe finds it).
+7. `wrangler dev` serves a snapshot of `dist/`. After `vite build`, restart it, or the new hashed files fall through to `index.html` and the page loads unstyled.
+8. Fonts are preloaded by a plugin in `vite.config.ts` that matches the file names. A new font file needs its name added to that pattern, or the page reflows when it lands.
+9. The CSP in `public/_headers` is strict (`script-src 'self'`). No inline scripts and no third party hosts without changing it on purpose. The one exception is Cloudflare's own Web Analytics beacon, which the zone injects into every page; its two hosts are allowed so the browser does not log an error on each visit.
+10. Unknown paths get the app shell with status 200 (single page app fallback). `NotFound` sets `noindex`, and every page sets its own canonical through `useTitle`.
+11. Lenis intercepts the wheel. The config allows nested scrolling and stands down while a Radix dialog has locked the page (`data-scroll-locked`). Keep both if you touch `src/lib/scroll.ts`.
+12. `ScrollPaw` moves with transforms. Do not go back to `top`/`left`, which forces layout on every scroll frame.
+
+## Cloudflare
+
+Workers Static Assets plus one Worker (`worker/index.ts`), configured in `wrangler.jsonc`. The Worker only runs for
+`/api/*`, `/invite` and `/support`. Secrets go in with `wrangler secret put`, never in the repo. The account also
+holds other projects' Workers: deploy only the worker named `wag`, and never touch the rest.
+
+## Where to look
+
+| need | go to |
+| --- | --- |
+| colours, fonts, wordmark, buttons, stickers | `src/index.css` |
+| the command catalogue, plans, faq | `src/data/` |
+| the rail, dock, palette, sky, footer | `src/components/shell/` |
+| front page sections | `src/components/home/` |
+| page title, canonical, noindex | `src/lib/title.ts` |
+| runtime config from the Worker | `src/lib/config.tsx` |

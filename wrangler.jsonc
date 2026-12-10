@@ -1,0 +1,36 @@
+{
+  // wag.moe on Cloudflare Workers. `npm run deploy` builds the site into dist/
+  // and ships it together with worker/index.ts. Secrets (STRIPE_SECRET_KEY and
+  // friends, later) go in with `npx wrangler secret put NAME`, never in this file.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "wag",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // unknown paths get index.html and the router draws the 404 itself
+    "not_found_handling": "single-page-application",
+    // Static files are answered at the edge without running the Worker, which is
+    // free and as fast as it gets. Only these paths wake the Worker up.
+    "run_worker_first": ["/api/*", "/invite", "/support"]
+  },
+  "observability": { "enabled": true },
+  // Public settings. Setting DISCORD_CLIENT_ID is what turns every "fetch wag"
+  // button on the site from "coming soon" into the real invite, no rebuild needed.
+  // DISCORD_PERMISSIONS: 8 is Administrator, the usual ask for an all-purpose
+  // moderation bot. Swap in an exact permission integer once the bot's needs are final.
+  "vars": {
+    "DISCORD_CLIENT_ID": "",
+    "DISCORD_PERMISSIONS": "8",
+    "SUPPORT_INVITE": "",
+    "BOT_PREFIX": ","
+  },
+  // Both names are Custom Domains: Cloudflare creates the DNS records and the
+  // certificates itself. The wag.moe zone is on this account.
+  "routes": [
+    { "pattern": "wag.moe", "zone_name": "wag.moe", "custom_domain": true },
+    { "pattern": "www.wag.moe", "zone_name": "wag.moe", "custom_domain": true }
+  ]
+}

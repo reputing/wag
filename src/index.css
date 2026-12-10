@@ -1,0 +1,554 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./styles/fonts.css";
+@import "lenis/dist/lenis.css";
+
+/* shadcn and 21st.dev snippets use `dark:`; wag's night mode answers to it too */
+@custom-variant dark (&:where([data-theme="night"], [data-theme="night"] *, .dark, .dark *));
+
+/* ------------------------------------------------------------------------- */
+/* tokens                                                                     */
+/* ------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+
+  /* text vs outlines are separate so night mode can flip words and keep lines */
+  --ink: #3a2822;
+  --ink-soft: #6d5449;
+  --line: #3a2822;
+  --on-accent: #3a2822; /* words on the bright accents (cherry, sun) stay dark in both modes. The pale --t-* tints go dark at night, so words on those use --ink */
+  --plus-mix: 32%; /* how much sun goes into the wag+ card. Night uses less so soft text keeps 4.5:1 */
+  --cloud: #fff;
+
+  --paper: #fffaf0;
+  --cream: #fff1d4;
+  --paper-2: #fff4e0;
+
+  --sky-1: #8fd6ff;
+  --sky-2: #c9ecff;
+  --sky-3: #fff1d4;
+
+  --cherry: #ff6b86;
+  --cherry-deep: #c92f53; /* cherry words on paper: 5:1, the pastel one is only for fills */
+  --sun: #ffd84d;
+  --biscuit: #f6cf8f;
+  --caramel: #e39a45;
+  --link: #1f6fd0;
+  --ring: #1f6fd0;
+  --grass: #8fe08a;
+  --grass-deep: #4fb85a;
+
+  --t-pink: #ffc9d4;
+  --t-sky: #bfe6ff;
+  --t-butter: #ffe9a0;
+  --t-mint: #c6f2c1;
+  --t-lilac: #e2d7ff;
+  --t-peach: #ffd8b8;
+
+  --glass-a: rgb(255 252 244 / 0.74);
+  --glass-b: rgb(255 244 224 / 0.5);
+  --glass-rim: rgb(255 255 255 / 0.9);
+  --soft-shadow: rgb(58 40 34 / 0.32);
+
+  --star-opacity: 0;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .23 0 0 0 0 .16 0 0 0 0 .15 0 0 0 .26 -.08'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  /* shadcn semantic names, so a pasted 21st.dev component already looks like wag */
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--paper);
+  --card-foreground: var(--ink);
+  --popover: var(--paper);
+  --popover-foreground: var(--ink);
+  --primary: var(--cherry);
+  --primary-foreground: var(--on-accent);
+  --secondary: var(--t-sky);
+  --secondary-foreground: var(--ink);
+  --muted: var(--cream);
+  --muted-foreground: var(--ink-soft);
+  --accent: var(--t-butter);
+  --accent-foreground: var(--ink);
+  --destructive: #c62f35;
+  --border: var(--line);
+  --input: var(--line);
+  --radius: 1.25rem;
+}
+
+[data-theme="night"] {
+  color-scheme: dark;
+
+  --ink: #fff1d4;
+  --ink-soft: #cbb8dc;
+  --line: #120d2b;
+  --on-accent: #2a1c26;
+  --plus-mix: 14%;
+  --cloud: #4d3d92; /* a pale cloud would swallow the cream headings that drift over it; at night it is a shade lighter than the sky */
+
+  --paper: #33295f;
+  --cream: #261e4b;
+  --paper-2: #2c2354;
+
+  --sky-1: #170f3d;
+  --sky-2: #2a1f63;
+  --sky-3: #3b2b78;
+
+  --cherry: #ff7d95;
+  --cherry-deep: #ff9db0;
+  --sun: #ffe27a;
+  --biscuit: #e9b872;
+  --caramel: #f0a85a;
+  --link: #8cc4ff;
+  --ring: #8cc4ff;
+  --grass: #3f7d57;
+  --grass-deep: #2b5a40;
+
+  --t-pink: #5b2f5c;
+  --t-sky: #28476f;
+  --t-butter: #5e4d2a;
+  --t-mint: #2d5546;
+  --t-lilac: #463a7d;
+  --t-peach: #5d3d3c;
+
+  --glass-a: rgb(52 41 95 / 0.66);
+  --glass-b: rgb(36 28 76 / 0.52);
+  --glass-rim: rgb(255 241 212 / 0.22);
+  --soft-shadow: rgb(8 4 28 / 0.6);
+
+  --star-opacity: 1;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .83 0 0 0 .3 -.1'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@theme inline {
+  --font-display: "Mochiy Pop P One", "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", ui-rounded, system-ui, sans-serif;
+  --font-sans: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-cream: var(--cream);
+  --color-cherry: var(--cherry);
+  --color-cherry-deep: var(--cherry-deep);
+  --color-sun: var(--sun);
+  --color-biscuit: var(--biscuit);
+  --color-caramel: var(--caramel);
+  --color-link: var(--link);
+  --color-grass: var(--grass);
+  --color-grass-deep: var(--grass-deep);
+  --color-on-accent: var(--on-accent);
+  --color-t-pink: var(--t-pink);
+  --color-t-sky: var(--t-sky);
+  --color-t-butter: var(--t-butter);
+  --color-t-mint: var(--t-mint);
+  --color-t-lilac: var(--t-lilac);
+  --color-t-peach: var(--t-peach);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-card: 28px;
+  --shadow-pop: 0 5px 0 0 var(--line);
+  --shadow-pop-lg: 0 8px 0 0 var(--line);
+  --ease-boing: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --animate-wiggle: wiggle 0.7s ease-in-out infinite;
+  --animate-bob: bob 3.6s ease-in-out infinite;
+  --animate-drift: drift 90s linear infinite alternate;
+  --animate-pop: pop 0.5s var(--ease-boing) both;
+  --animate-ping-soft: ping-soft 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  --animate-twinkle: twinkle 3.4s ease-in-out infinite;
+
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(-6deg); }
+    50% { transform: rotate(8deg); }
+  }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes drift {
+    from { transform: translateX(-6vw); }
+    to { transform: translateX(10vw); }
+  }
+  @keyframes pop {
+    0% { opacity: 0; transform: scale(0.85) rotate(-3deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0); }
+  }
+  @keyframes ping-soft {
+    75%, 100% { transform: scale(2.2); opacity: 0; }
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.25; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.1); }
+  }
+}
+
+/* ------------------------------------------------------------------------- */
+/* base                                                                       */
+/* ------------------------------------------------------------------------- */
+@layer base {
+  html {
+    font-synthesis: none;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 24px;
+  }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.65;
+    font-weight: 500;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+  ::selection { background: var(--sun); color: #3a2822; }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: 0;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+    border-radius: 14px;
+  }
+  img, svg { display: block; max-width: 100%; }
+}
+
+/* ------------------------------------------------------------------------- */
+/* materials. Everything on wag is one of these.                              */
+/* ------------------------------------------------------------------------- */
+@layer components {
+  /* the jelly button: leans on hover, squashes on press */
+  .btn {
+    --btn-bg: var(--paper);
+    --btn-fg: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 48px;
+    padding: 0 1.45rem;
+    border: 3px solid var(--line);
+    border-radius: 999px;
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    font-family: var(--font-sans);
+    font-weight: 800;
+    font-size: 1.02rem;
+    line-height: 1;
+    letter-spacing: 0.005em;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 5px 0 var(--line);
+    transform: translateY(0);
+    transition: transform 0.2s var(--ease-boing), box-shadow 0.2s var(--ease-boing), background-color 0.15s;
+  }
+  .btn:hover { transform: translateY(-3px) rotate(-1.2deg); box-shadow: 0 8px 0 var(--line); }
+  .btn:active { transform: translateY(4px) scale(0.98); box-shadow: 0 1px 0 var(--line); transition-duration: 0.06s; }
+  .btn[disabled], .btn[aria-disabled="true"] { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: 0 3px 0 var(--line); }
+  .btn-cherry { --btn-bg: var(--cherry); --btn-fg: var(--on-accent); }
+  .btn-sun { --btn-bg: var(--sun); --btn-fg: var(--on-accent); }
+  .btn-sky { --btn-bg: var(--t-sky); --btn-fg: var(--ink); }
+  .btn-ink { --btn-bg: var(--line); --btn-fg: var(--paper); }
+  .btn-lg { min-height: 58px; padding: 0 1.9rem; font-size: 1.15rem; }
+  .btn-sm { min-height: 40px; padding: 0 1.05rem; font-size: 0.92rem; box-shadow: 0 4px 0 var(--line); }
+
+  /* paper with an ink outline and a hard drop: the default surface */
+  .sticker {
+    background: var(--paper);
+    color: var(--ink);
+    border: 3px solid var(--line);
+    border-radius: var(--radius-card);
+    box-shadow: 0 6px 0 var(--line);
+  }
+
+  /* frosted frames only (the rail, the dock, pop-ups). Never body content. */
+  .glass {
+    background: linear-gradient(180deg, var(--glass-a), var(--glass-b));
+    -webkit-backdrop-filter: blur(18px) saturate(1.7);
+    backdrop-filter: blur(18px) saturate(1.7);
+    border: 3px solid var(--line);
+    box-shadow:
+      inset 0 2px 0 var(--glass-rim),
+      0 18px 36px -14px var(--soft-shadow);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass { background: var(--paper); }
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 32px;
+    padding: 0 0.8rem;
+    border: 2px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  /* a small label in the reading face. Counts, hints and captions use this, not mono:
+     mono is for things a person would actually type. */
+  .label {
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* command syntax */
+  .kbd {
+    display: inline-block;
+    padding: 0.1em 0.5em 0.14em;
+    border: 2px solid var(--line);
+    border-radius: 9px;
+    background: var(--paper-2);
+    box-shadow: 0 2px 0 var(--line);
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+
+  /* picnic cloth */
+  .gingham {
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(90deg, rgb(255 107 134 / 0.42) 50%, transparent 50%),
+      linear-gradient(rgb(255 107 134 / 0.42) 50%, transparent 50%);
+    background-size: 44px 44px;
+  }
+
+  /* the same cloud line along the bottom of a band, so a cream band reads as a cloud, not a slab */
+  .scallop-bottom { position: relative; --sr: 24px; }
+  .scallop-bottom::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--sr) * -1 + 1px);
+    height: var(--sr);
+    pointer-events: none;
+    background:
+      radial-gradient(
+        circle at 50% 0%,
+        var(--scallop-fill, var(--paper)) calc(var(--sr) - 3px),
+        var(--line) calc(var(--sr) - 3px) var(--sr),
+        transparent calc(var(--sr) + 0.5px)
+      )
+      0 0 / calc(var(--sr) * 2) 100% repeat-x;
+  }
+
+  /* comic print dots */
+  .halftone {
+    background-image: radial-gradient(circle, rgb(255 255 255 / 0.55) 1.3px, transparent 1.8px);
+    background-size: 13px 13px;
+  }
+
+  /* a cloud line along the top of a section: ink ring, paper fill */
+  .scallop-top { position: relative; --sr: 24px; }
+  .scallop-top::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(var(--sr) * -1 + 1px);
+    height: var(--sr);
+    pointer-events: none;
+    background:
+      radial-gradient(
+        circle at 50% 100%,
+        var(--scallop-fill, var(--paper)) calc(var(--sr) - 3px),
+        var(--line) calc(var(--sr) - 3px) var(--sr),
+        transparent calc(var(--sr) + 0.5px)
+      )
+      0 0 / calc(var(--sr) * 2) 100% repeat-x;
+  }
+
+
+
+  /* a toy in the toy box: a magnet-ish pill you pick. It leans, and the picked one stands up in its colour. */
+  .toy {
+    --r: 0deg;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 56px;
+    padding: 0.4rem 1.2rem 0.4rem 0.45rem;
+    border: 3px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 4px 0 var(--line);
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    line-height: 1;
+    white-space: nowrap;
+    transform: rotate(var(--r));
+    transition: transform 0.25s var(--ease-boing), box-shadow 0.25s var(--ease-boing), background-color 0.2s;
+  }
+  .toy:hover { transform: translateY(-4px) rotate(calc(var(--r) * -1.3)); box-shadow: 0 8px 0 var(--line); }
+  .toy[data-state="active"] { background: var(--tint); color: var(--ink); transform: translateY(-3px) scale(1.07); box-shadow: 0 8px 0 var(--line); }
+  .toy-dot {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border: 2.5px solid var(--line);
+    border-radius: 999px;
+    background: var(--tint);
+    color: var(--ink);
+    transition: background-color 0.2s;
+  }
+  .toy[data-state="active"] .toy-dot { background: var(--paper); color: var(--ink); }
+
+  /* a printed-paper speckle on top of a flat colour. One tile, no blend modes. */
+  .grain { background-image: var(--grain); background-size: 180px 180px; }
+
+  .scrollbar-none { scrollbar-width: none; }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+
+  /* the page column. Sections are full width so their backgrounds run under the
+     floating rail; only the content steps aside for it, and only as far as it must. */
+  .wrap {
+    --w: 78rem;
+    width: 100%;
+    max-width: var(--w);
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+  }
+  @media (min-width: 1024px) {
+    .wrap { padding-left: max(1.5rem, calc(7.5rem - max(0px, (100vw - var(--w)) / 2))); }
+  }
+}
+
+/* ------------------------------------------------------------------------- */
+/* motion safety                                                              */
+/* ------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+html[data-motion="off"] { scroll-behavior: auto; }
+html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* ------------------------------------------------------------------------- */
+/* spotlight: a soft shine that follows the pointer across a card             */
+/* ------------------------------------------------------------------------- */
+@layer components {
+  .spot { position: relative; isolation: isolate; }
+  .spot::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s;
+    background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / 0.7), transparent 70%);
+    mix-blend-mode: soft-light;
+  }
+  [data-theme="night"] .spot::before { background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), rgb(255 241 212 / 0.28), transparent 70%); mix-blend-mode: normal; }
+  .spot:hover::before { opacity: 1; }
+}
+
+/* ------------------------------------------------------------------------- */
+/* the wordmark: fat letters, an ink outline, a hard drop. Letters wag on hover. */
+/* ------------------------------------------------------------------------- */
+@layer components {
+  .wordmark {
+    font-family: var(--font-display);
+    color: var(--wm-fill, var(--paper));
+    -webkit-text-stroke: 0.085em var(--line);
+    paint-order: stroke fill;
+    text-shadow: 0 0.055em 0 var(--line);
+    letter-spacing: 0.01em;
+    line-height: 0.9;
+    user-select: none;
+  }
+  /* set by hand, not by a grid: each letter sits a little off its neighbours */
+  .wm-letter:nth-child(1) { rotate: -4deg; translate: 0 0.02em; }
+  .wm-letter:nth-child(2) { rotate: 3deg; translate: 0 -0.035em; }
+  .wm-letter:nth-child(3) { rotate: -2deg; translate: 0 0.03em; }
+  .wm-letter { display: inline-block; transform-origin: 50% 85%; transition: transform 0.3s var(--ease-boing); }
+  .wordmark:hover .wm-letter { animation: wiggle 0.7s ease-in-out infinite; animation-delay: calc(var(--i) * 90ms); }
+
+  /* cmdk lists */
+  [cmdk-item] { transition: background-color 0.12s; }
+}
+
+/* ------------------------------------------------------------------------- */
+/* the hero word: wags like a tail now and then                                */
+/* ------------------------------------------------------------------------- */
+@layer components {
+  /* the letters of "wag" wag like a tail, one after another, every few seconds */
+  .wag-idle .wm-letter, .hero-letter { animation: tail 6s ease-in-out infinite; animation-delay: calc(var(--i) * 140ms + 1.6s); }
+  .hero-letter { display: inline-block; transform-origin: 50% 85%; }
+  .wordmark:hover .hero-letter { animation: wiggle 0.7s ease-in-out infinite; animation-delay: calc(var(--i) * 90ms); }
+  @keyframes tail {
+    0%, 14%, 100% { transform: rotate(0deg); }
+    3.5% { transform: rotate(-11deg); }
+    7% { transform: rotate(9deg); }
+    10.5% { transform: rotate(-5deg); }
+  }
+
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+}
+
+/* Stars only show at night (--star-opacity is 0 by day), so by day they should not run either:
+   46 endless animations that nobody can see still cost a frame budget. Unlayered on purpose,
+   so it beats the animate-twinkle utility. */
+html:not([data-theme="night"]) .animate-twinkle { animation: none; }
