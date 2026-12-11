@@ -92,7 +92,7 @@ export function PreviewChip() {
         preview
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content align="end" sideOffset={10} collisionPadding={12} className="sticker z-[90] w-[min(92vw,20rem)] p-4 text-[0.98rem] font-bold leading-snug data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95" style={{ borderRadius: 24 }}>
+        <Popover.Content aria-label="about this preview" align="end" sideOffset={10} collisionPadding={12} className="sticker z-[90] w-[min(92vw,20rem)] p-4 text-[0.98rem] font-bold leading-snug data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95" style={{ borderRadius: 24 }}>
           <p className="m-0 font-display text-[1.25rem]">a preview, with sample servers</p>
           <p className="m-0 mt-2 font-medium text-ink-soft">this is the dashboard as it will look when pup launches. the servers, members and numbers are made up, and what you change is saved in this browser only.</p>
           <Popover.Close className="btn btn-sm mt-3">got it</Popover.Close>
@@ -124,7 +124,7 @@ function ServerSwitcher({ g, compact }: { g: SampleGuild; compact?: boolean }) {
         <span className="sr-only">, switch server</span>
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content align="start" sideOffset={10} collisionPadding={12} className="sticker z-[90] w-[min(92vw,21rem)] overflow-hidden p-2 data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95" style={{ borderRadius: 26 }}>
+        <Popover.Content aria-label="switch server" align="start" sideOffset={10} collisionPadding={12} className="sticker z-[90] w-[min(92vw,21rem)] overflow-hidden p-2 data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95" style={{ borderRadius: 26 }}>
           <p className="label m-0 px-2.5 pb-1.5 pt-2">your servers</p>
           <ul className="m-0 grid list-none gap-1 p-0">
             {GUILDS.map((s) => (
@@ -137,7 +137,7 @@ function ServerSwitcher({ g, compact }: { g: SampleGuild; compact?: boolean }) {
                   <ServerAvatar g={s} size={36} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[0.98rem] font-extrabold leading-tight">{s.name}</span>
-                    <span className="block text-[0.8rem] font-bold text-ink-soft">{s.pup ? `${s.members.toLocaleString("en-US")} members` : "pup is not here yet"}</span>
+                    <span className="block text-[0.8rem] font-bold text-ink">{s.pup ? `${s.members.toLocaleString("en-US")} members` : "pup is not here yet"}</span>
                   </span>
                   {s.id === g.id && <CheckIcon size={16} weight="bold" />}
                 </Link>
@@ -423,7 +423,7 @@ function SaveBar({ g }: { g: SampleGuild }) {
 /* ---------------------------------------------------------------------------- search */
 
 const ITEM =
-  "flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border-[2.5px] border-transparent px-3 text-[0.98rem] font-bold data-[selected=true]:border-line data-[selected=true]:bg-t-butter data-[selected=true]:text-ink";
+  "group flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border-[2.5px] border-transparent px-3 text-[0.98rem] font-bold data-[selected=true]:border-line data-[selected=true]:bg-t-butter data-[selected=true]:text-ink";
 const GROUP =
   "[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-[0.82rem] [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:text-ink-soft";
 
@@ -474,7 +474,7 @@ function DashPalette({ g }: { g: SampleGuild }) {
                     <Command.Item key={m.id} value={`toy ${m.name} ${m.plain}`} className={ITEM} onSelect={() => go(toyPath(g.id, m.id))}>
                       <Ico size={22} weight="bold" />
                       {m.name}
-                      <span className="ml-auto text-[0.8rem] font-bold opacity-60">{m.plain}</span>
+                      <span className="ml-auto text-[0.8rem] font-bold text-ink-soft group-data-[selected=true]:text-ink">{m.plain}</span>
                     </Command.Item>
                   );
                 })}

@@ -120,7 +120,7 @@ function SinglePicker({ value, onChange, placeholder, entries, clearable, label,
         <CaretUpDownIcon size={18} weight="bold" className="shrink-0" />
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content align="start" sideOffset={8} collisionPadding={12} className={POP}>
+        <Popover.Content aria-label={ariaLabel ?? placeholder} align="start" sideOffset={8} collisionPadding={12} className={POP}>
           <PickList
             entries={entries}
             selected={value ? [value] : []}
@@ -171,7 +171,7 @@ function MultiPicker({ value, onChange, entries, label, nameOf, addLabel, empty,
           {addLabel}
         </Popover.Trigger>
         <Popover.Portal>
-          <Popover.Content align="end" sideOffset={8} collisionPadding={12} className={POP}>
+          <Popover.Content aria-label={addLabel} align="end" sideOffset={8} collisionPadding={12} className={POP}>
             <PickList entries={entries} selected={value} onPick={toggle} empty={empty} />
           </Popover.Content>
         </Popover.Portal>

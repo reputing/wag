@@ -14,7 +14,7 @@ import { usePrefs } from "@/lib/prefs";
 import { cn } from "@/lib/utils";
 
 const ITEM =
-  "flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border-[2.5px] border-transparent px-3 text-[0.98rem] font-bold data-[selected=true]:border-line data-[selected=true]:bg-t-butter data-[selected=true]:text-ink";
+  "group flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border-[2.5px] border-transparent px-3 text-[0.98rem] font-bold data-[selected=true]:border-line data-[selected=true]:bg-t-butter data-[selected=true]:text-ink";
 const GROUP_HEAD =
   "[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:text-[0.82rem] [&_[cmdk-group-heading]]:text-ink-soft";
 
@@ -103,7 +103,7 @@ export function Palette() {
           <>
             <span className="grid size-[22px] place-items-center text-[1rem] font-bold">#</span>
             {s.label}
-            <span className="ml-auto text-[0.8rem] font-bold opacity-60">front page</span>
+            <span className="ml-auto text-[0.8rem] font-bold text-ink-soft group-data-[selected=true]:text-ink">front page</span>
           </>
         ),
         run: () => (pathname === "/" ? jumpTo(s.id) : nav(`/#${s.id}`)),
@@ -177,7 +177,7 @@ export function Palette() {
           <>
             <d.icon size={22} weight="bold" />
             <span className="min-w-0 flex-1 truncate">{d.title}</span>
-            <span className="hidden shrink-0 text-[0.8rem] font-bold opacity-60 sm:inline">{d.group}</span>
+            <span className="hidden shrink-0 text-[0.8rem] font-bold text-ink-soft group-data-[selected=true]:text-ink sm:inline">{d.group}</span>
           </>
         ),
         run: () => nav(`/docs/${d.slug}`),
@@ -195,7 +195,7 @@ export function Palette() {
           <>
             <Ico size={22} weight="bold" />
             {m.name}
-            <span className="ml-auto text-[0.8rem] font-bold opacity-60">{m.plain}</span>
+            <span className="ml-auto text-[0.8rem] font-bold text-ink-soft group-data-[selected=true]:text-ink">{m.plain}</span>
           </>
         ),
         run: () => nav(`/commands?module=${m.id}`),
@@ -214,7 +214,7 @@ export function Palette() {
           <>
             <span className="min-w-0 flex-1">
               <span className="block truncate font-mono text-[0.92rem] font-medium">{usage(c, prefix)}</span>
-              <span className="block truncate text-[0.84rem] font-semibold opacity-70">{c.summary}</span>
+              <span className="block truncate text-[0.84rem] font-semibold text-ink-soft group-data-[selected=true]:text-ink">{c.summary}</span>
             </span>
             {c.premium && <span className="shrink-0 rounded-full border-2 border-line bg-sun px-2 py-0.5 text-[0.72rem] font-bold text-on-accent">pup+</span>}
           </>
