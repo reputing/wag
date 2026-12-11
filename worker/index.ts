@@ -4,7 +4,7 @@
 //
 // Everything the site needs to know about the bot comes from here, never from
 // the bundle, so going live is a settings change and not a rebuild: set
-// DISCORD_CLIENT_ID and every "fetch wag" button on the site becomes the real
+// DISCORD_CLIENT_ID and every "fetch pup" button on the site becomes the real
 // invite within a minute.
 
 export interface Env {
@@ -70,7 +70,7 @@ export default {
     const { pathname } = url;
 
     if (pathname === "/api/health") {
-      return json({ ok: true, service: "wag-web", at: new Date().toISOString() });
+      return json({ ok: true, service: "pup-web", at: new Date().toISOString() });
     }
 
     if (pathname === "/api/config") {

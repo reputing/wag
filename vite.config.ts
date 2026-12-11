@@ -12,7 +12,7 @@ import { defineConfig, type Plugin } from "vite";
  */
 function preloadFonts(): Plugin {
   return {
-    name: "wag-preload-fonts",
+    name: "pup-preload-fonts",
     apply: "build",
     transformIndexHtml: {
       order: "post",

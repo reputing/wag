@@ -3,7 +3,7 @@
 @import "./styles/fonts.css";
 @import "lenis/dist/lenis.css";
 
-/* shadcn and 21st.dev snippets use `dark:`; wag's night mode answers to it too */
+/* shadcn and 21st.dev snippets use `dark:`; pup's night mode answers to it too */
 @custom-variant dark (&:where([data-theme="night"], [data-theme="night"] *, .dark, .dark *));
 /* short windows. tiny is registered after short, so it wins where both match */
 @custom-variant short (@media (max-height: 700px));
@@ -20,7 +20,7 @@
   --ink-soft: #6d5449;
   --line: #3a2822;
   --on-accent: #3a2822; /* words on the bright accents (cherry, sun) stay dark in both modes. The pale --t-* tints go dark at night, so words on those use --ink */
-  --plus-mix: 32%; /* how much sun goes into the wag+ card. Night uses less so soft text keeps 4.5:1 */
+  --plus-mix: 32%; /* how much sun goes into the pup+ card. Night uses less so soft text keeps 4.5:1 */
   --cloud: #fff;
 
   --paper: #fffaf0;
@@ -56,7 +56,7 @@
   --star-opacity: 0;
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .23 0 0 0 0 .16 0 0 0 0 .15 0 0 0 .26 -.08'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
 
-  /* shadcn semantic names, so a pasted 21st.dev component already looks like wag */
+  /* shadcn semantic names, so a pasted 21st.dev component already looks like pup */
   --background: var(--paper);
   --foreground: var(--ink);
   --card: var(--paper);
@@ -249,7 +249,7 @@
 
 /* ------------------------------------------------------------------------- */
 /* scrollbars. The browser's grey bar with arrow buttons is the one thing on   */
-/* the page that does not look like wag, so every scroll box gets its own:     */
+/* the page that does not look like pup, so every scroll box gets its own:     */
 /*   - the page: a chunky sticker bar, ink outlined, with a biscuit thumb      */
 /*   - anything else: a thin soft bar that only shows as a quiet pill          */
 /* Chromium and Safari read ::-webkit-scrollbar. For the page that means the   */
@@ -293,7 +293,7 @@
 }
 
 /* ------------------------------------------------------------------------- */
-/* materials. Everything on wag is one of these.                              */
+/* materials. Everything on pup is one of these.                              */
 /* ------------------------------------------------------------------------- */
 @layer components {
   /* the jelly button: leans on hover, squashes on press */
@@ -583,8 +583,8 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 /* the hero word: wags like a tail now and then                                */
 /* ------------------------------------------------------------------------- */
 @layer components {
-  /* the letters of "wag" wag like a tail, one after another, every few seconds */
-  .wag-idle .wm-letter, .hero-letter { animation: tail 6s ease-in-out infinite; animation-delay: calc(var(--i) * 140ms + 1.6s); }
+  /* the letters of "pup" wag like a tail, one after another, every few seconds */
+  .pup-idle .wm-letter, .hero-letter { animation: tail 6s ease-in-out infinite; animation-delay: calc(var(--i) * 140ms + 1.6s); }
   .hero-letter { display: inline-block; transform-origin: 50% 85%; }
   .wordmark:hover .hero-letter { animation: wiggle 0.7s ease-in-out infinite; animation-delay: calc(var(--i) * 90ms); }
   @keyframes tail {

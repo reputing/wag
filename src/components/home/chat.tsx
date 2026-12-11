@@ -12,8 +12,8 @@ const TONE: Record<Tone, string> = {
   lilac: "#b49bff",
 };
 
-export function Avatar({ who, size = 42 }: { who: "you" | "wag"; size?: number }) {
-  if (who === "wag") return <BrandMark size={size} />;
+export function Avatar({ who, size = 42 }: { who: "you" | "pup"; size?: number }) {
+  if (who === "pup") return <BrandMark size={size} />;
   return (
     <span
       aria-hidden
@@ -108,7 +108,7 @@ function Embed({ e }: { e: DemoEmbed }) {
   );
 }
 
-export function Message({ who, time, input, reply }: { who: "you" | "wag"; time: string; input?: string; reply?: DemoReply }) {
+export function Message({ who, time, input, reply }: { who: "you" | "pup"; time: string; input?: string; reply?: DemoReply }) {
   return (
     <motion.li
       layout="position"
@@ -120,8 +120,8 @@ export function Message({ who, time, input, reply }: { who: "you" | "wag"; time:
       <Avatar who={who} />
       <div className="min-w-0 flex-1">
         <p className="m-0 flex flex-wrap items-center gap-x-2 text-[0.98rem] font-extrabold leading-tight">
-          {who === "wag" ? "wag" : "you"}
-          {who === "wag" && <span className="rounded-md border-2 border-line bg-cherry px-1.5 py-px text-[0.68rem] font-bold leading-snug text-on-accent">bot</span>}
+          {who === "pup" ? "pup" : "you"}
+          {who === "pup" && <span className="rounded-md border-2 border-line bg-cherry px-1.5 py-px text-[0.68rem] font-bold leading-snug text-on-accent">bot</span>}
           <span className="text-[0.78rem] font-medium tabular-nums text-ink-soft">{time}</span>
         </p>
         {input && <p className="m-0 mt-0.5 break-words font-mono text-[0.94rem] font-medium">{input}</p>}
@@ -136,7 +136,7 @@ export function Message({ who, time, input, reply }: { who: "you" | "wag"; time:
   );
 }
 
-/** wag is typing: three dots bouncing in turn */
+/** pup is typing: three dots bouncing in turn */
 export function Typing() {
   return (
     <motion.li
@@ -144,9 +144,9 @@ export function Typing() {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
       className="m-0 flex list-none items-center gap-3"
-      aria-label="wag is typing"
+      aria-label="pup is typing"
     >
-      <Avatar who="wag" />
+      <Avatar who="pup" />
       <span className="flex h-9 items-center gap-1.5 rounded-full border-[2.5px] border-line bg-paper-2 px-4">
         {[0, 1, 2].map((i) => (
           <motion.span

@@ -1,4 +1,4 @@
-/** wag+ pricing. Left empty on purpose: prices are decided after launch. Fill these
+/** pup+ pricing. Left empty on purpose: prices are decided after launch. Fill these
  *  in and the pricing page, the toggle and the checkout buttons light up by themselves. */
 export interface Plan {
   id: "free" | "plus";
@@ -29,13 +29,13 @@ export const PLANS: readonly Plan[] = [
   {
     id: "plus",
     name: "best in show",
-    tag: "wag+",
-    blurb: "for servers that want wag to feel like their own.",
+    tag: "pup+",
+    blurb: "for servers that want pup to feel like their own.",
     perks: [
       "your own bot name and avatar with reskin",
       "custom rank card backgrounds and xp boosts",
       "higher limits on feeds, autoresponders and schedules",
-      "priority help from the people who build wag",
+      "priority help from the people who build pup",
     ],
     price: { monthly: null, yearly: null },
     currency: "usd",

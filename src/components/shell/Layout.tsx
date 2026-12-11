@@ -103,7 +103,7 @@ function SoonNote() {
   const { search, pathname } = useLocation();
   useEffect(() => {
     if (new URLSearchParams(search).get("soon") === "1") {
-      toast("wag is still in the doghouse. the invite shows up here the moment it is ready.", "paw");
+      toast("pup is still in the doghouse. the invite shows up here the moment it is ready.", "paw");
       window.history.replaceState(null, "", pathname);
     }
   }, [search, pathname, toast]);

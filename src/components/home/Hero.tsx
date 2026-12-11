@@ -6,7 +6,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { useConfig } from "@/lib/config";
 import { inkRing } from "@/lib/outline";
 
-const LETTERS = ["w", "a", "g"] as const;
+const LETTERS = ["p", "u", "p"] as const;
 
 const OUTLINE = inkRing();
 
@@ -42,7 +42,7 @@ function Letter({ ch, i, progress, live }: { ch: string; i: number; progress: Mo
   );
 }
 
-/** "wag", as big as the screen allows. It wags on its own now and then, wiggles when you point
+/** "pup", as big as the screen allows. It wags on its own now and then, wiggles when you point
  *  at it, hops letter by letter when you press it, and comes apart as the page scrolls on. */
 function HeroWord({ progress, live }: { progress: MotionValue<number>; live: boolean }) {
   const [scope, play] = useAnimate<HTMLSpanElement>();
@@ -58,13 +58,13 @@ function HeroWord({ progress, live }: { progress: MotionValue<number>; live: boo
     <span
       ref={scope}
       role="img"
-      aria-label="wag"
+      aria-label="pup"
       onPointerDown={hop}
       className="wordmark relative inline-flex pb-[0.36em] text-[clamp(7.5rem,min(26vw,34svh),26rem)]"
       style={{ ["--wm-fill" as string]: "var(--cherry)", WebkitTextStroke: 0, textShadow: OUTLINE }}
     >
       {LETTERS.map((ch, i) => (
-        <Letter key={ch} ch={ch} i={i} progress={progress} live={live} />
+        <Letter key={`${ch}${i}`} ch={ch} i={i} progress={progress} live={live} />
       ))}
     </span>
   );
@@ -107,7 +107,7 @@ export function Hero() {
               see the commands
             </ButtonLink>
           </div>
-          {!invite && <p className="label mt-5">wag is still in the doghouse. the invite opens at launch.</p>}
+          {!invite && <p className="label mt-5">pup is still in the doghouse. the invite opens at launch.</p>}
         </motion.div>
       </div>
     </section>

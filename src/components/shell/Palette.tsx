@@ -48,9 +48,9 @@ export function Palette() {
           style={{ borderRadius: 30 }}
         >
           <VisuallyHidden.Root>
-            <Dialog.Title>search wag</Dialog.Title>
+            <Dialog.Title>search pup</Dialog.Title>
           </VisuallyHidden.Root>
-          <Command label="search wag" loop className="flex max-h-[min(78vh,34rem)] flex-col">
+          <Command label="search pup" loop className="flex max-h-[min(78vh,34rem)] flex-col">
             <div className="flex items-center gap-3 border-b-[3px] border-line bg-paper-2 px-4">
               <MagnifyingGlassIcon size={22} weight="bold" className="shrink-0" />
               <Command.Input
@@ -122,7 +122,7 @@ export function Palette() {
                       <span className="block truncate font-mono text-[0.92rem] font-medium">{usage(c, prefix)}</span>
                       <span className="block truncate text-[0.84rem] font-semibold opacity-70">{c.summary}</span>
                     </span>
-                    {c.premium && <span className="shrink-0 rounded-full border-2 border-line bg-sun px-2 py-0.5 text-[0.72rem] font-bold text-on-accent">wag+</span>}
+                    {c.premium && <span className="shrink-0 rounded-full border-2 border-line bg-sun px-2 py-0.5 text-[0.72rem] font-bold text-on-accent">pup+</span>}
                   </Command.Item>
                 ))}
               </Command.Group>

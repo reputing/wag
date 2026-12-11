@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { site } from "@/lib/site";
 
 /** what the Worker tells the page about the bot (see worker/index.ts) */
-export interface WagConfig {
+export interface PupConfig {
   /** the OAuth link that adds the bot to a server, or null while there is no bot */
   invite: string | null;
   support: string | null;
@@ -10,11 +10,11 @@ export interface WagConfig {
   checkout: boolean;
 }
 
-const FALLBACK: WagConfig = { invite: null, support: null, prefix: site.defaultPrefix, checkout: false };
+const FALLBACK: PupConfig = { invite: null, support: null, prefix: site.defaultPrefix, checkout: false };
 
-const Ctx = createContext<WagConfig>(FALLBACK);
+const Ctx = createContext<PupConfig>(FALLBACK);
 
-function isConfig(v: unknown): v is WagConfig {
+function isConfig(v: unknown): v is PupConfig {
   if (typeof v !== "object" || v === null) return false;
   const o = v as Record<string, unknown>;
   return (
@@ -26,7 +26,7 @@ function isConfig(v: unknown): v is WagConfig {
 }
 
 export function ConfigProvider({ children }: { children: ReactNode }) {
-  const [cfg, setCfg] = useState<WagConfig>(FALLBACK);
+  const [cfg, setCfg] = useState<PupConfig>(FALLBACK);
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -45,6 +45,6 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
-export function useConfig(): WagConfig {
+export function useConfig(): PupConfig {
   return useContext(Ctx);
 }

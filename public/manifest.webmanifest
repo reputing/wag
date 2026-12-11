@@ -1,6 +1,6 @@
 {
-  "name": "wag",
-  "short_name": "wag",
+  "name": "pup",
+  "short_name": "pup",
   "description": "an all-in-one discord bot: moderation, security, logging, tickets, levels and a toy box of extras",
   "start_url": "/",
   "scope": "/",

@@ -82,15 +82,15 @@ export function Dock() {
           ))}
           <li className="m-0 flex list-none justify-center">
             {invite ? (
-              <a href="/invite" aria-label="fetch wag, add it to your server" className="-mt-7 no-underline tiny:-mt-4">
+              <a href="/invite" aria-label="fetch pup, add it to your server" className="-mt-7 no-underline tiny:-mt-4">
                 {fetchBtn}
               </a>
             ) : (
               <button
                 type="button"
-                aria-label="fetch wag (not out yet)"
+                aria-label="fetch pup (not out yet)"
                 className="-mt-7 cursor-pointer border-0 bg-transparent p-0 tiny:-mt-4"
-                onClick={() => toast("wag is still in the doghouse. the real button lands here the moment it is ready.", "paw")}
+                onClick={() => toast("pup is still in the doghouse. the real button lands here the moment it is ready.", "paw")}
               >
                 {fetchBtn}
               </button>

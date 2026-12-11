@@ -13,59 +13,59 @@ const UPDATED = "december 10, 2026";
 const TERMS: readonly Section[] = [
   {
     title: "the short version",
-    body: ["wag is a discord bot. if you add it to a server or use its commands, you agree to these terms. if you do not agree, please do not use it. you can remove wag from your server at any time."],
+    body: ["pup is a discord bot. if you add it to a server or use its commands, you agree to these terms. if you do not agree, please do not use it. you can remove pup from your server at any time."],
   },
   {
     title: "who is responsible for what",
     body: [
-      "discord’s own terms and community guidelines apply to everything you do with wag, and they come first if they ever disagree with these.",
-      "people who add wag to a server decide how it is set up there. they are responsible for how wag is used in that server, including telling their members what it does.",
+      "discord’s own terms and community guidelines apply to everything you do with pup, and they come first if they ever disagree with these.",
+      "people who add pup to a server decide how it is set up there. they are responsible for how pup is used in that server, including telling their members what it does.",
     ],
   },
   {
     title: "what you can not do",
     body: [
-      "do not use wag to harass people, to dodge a ban or a mute from discord or from a server, or to break discord’s rules.",
-      "do not try to overload wag, take it apart, or find ways around its limits. if you find a security problem, please tell us in the support server before telling anyone else.",
+      "do not use pup to harass people, to dodge a ban or a mute from discord or from a server, or to break discord’s rules.",
+      "do not try to overload pup, take it apart, or find ways around its limits. if you find a security problem, please tell us in the support server before telling anyone else.",
     ],
   },
   {
-    title: "wag+ and payments",
+    title: "pup+ and payments",
     body: [
-      "wag+ is a paid upgrade for one server. the price and what you get are shown at checkout, before you pay.",
-      "payments are handled by stripe. wag does not see or keep your card details.",
+      "pup+ is a paid upgrade for one server. the price and what you get are shown at checkout, before you pay.",
+      "payments are handled by stripe. pup does not see or keep your card details.",
     ],
   },
   {
     title: "things change",
     body: [
-      "wag keeps growing. features can be added, changed or removed, and wag can be down for a while. it comes as it is, without promises that it will always be there or always be perfect.",
-      "if someone breaks these terms we may remove wag from their servers or stop it answering them.",
+      "pup keeps growing. features can be added, changed or removed, and pup can be down for a while. it comes as it is, without promises that it will always be there or always be perfect.",
+      "if someone breaks these terms we may remove pup from their servers or stop it answering them.",
     ],
   },
   {
     title: "changes to these terms",
-    body: ["if these terms change in a way that matters, the date at the top changes too. using wag after that means you are fine with the new version."],
+    body: ["if these terms change in a way that matters, the date at the top changes too. using pup after that means you are fine with the new version."],
   },
 ];
 
 const PRIVACY: readonly Section[] = [
   {
     title: "the short version",
-    body: ["wag keeps what it needs to do the things you switch on, and nothing more. it does not sell data and it does not show ads."],
+    body: ["pup keeps what it needs to do the things you switch on, and nothing more. it does not sell data and it does not show ads."],
   },
   {
-    title: "what wag keeps",
+    title: "what pup keeps",
     body: [
       "discord ids for servers, channels, roles and members, because commands and features need to point at them.",
       "the settings you save for your server.",
       "records that features create when you turn them on, like moderation cases, logs, levels, tickets and their transcripts.",
-      "if you pay for wag+, the payment itself lives with stripe. wag only keeps which server has it.",
+      "if you pay for pup+, the payment itself lives with stripe. pup only keeps which server has it.",
     ],
   },
   {
-    title: "what wag reads",
-    body: ["wag reads messages only to run the features a server has turned on, like filters, levels, logs and autoresponders. it keeps what a feature needs and nothing else."],
+    title: "what pup reads",
+    body: ["pup reads messages only to run the features a server has turned on, like filters, levels, logs and autoresponders. it keeps what a feature needs and nothing else."],
   },
   {
     title: "this website",
@@ -78,16 +78,16 @@ const PRIVACY: readonly Section[] = [
     title: "who else is involved",
     body: [
       "server staff can see the records their own server’s features create.",
-      "the people who run wag can see data when it is needed to keep the bot working or to fix a problem.",
+      "the people who run pup can see data when it is needed to keep the bot working or to fix a problem.",
       "discord, cloudflare (which serves this site) and stripe handle data to provide their part of the service, under their own policies.",
     ],
   },
   {
     title: "your choices",
     body: [
-      "removing wag from a server stops it collecting anything new there.",
+      "removing pup from a server stops it collecting anything new there.",
       "to have a server’s data or your own records deleted, ask in the support server and we will sort it out.",
-      "discord asks that people are at least 13, or older where the law says so. wag follows that.",
+      "discord asks that people are at least 13, or older where the law says so. pup follows that.",
     ],
   },
   {
@@ -99,15 +99,15 @@ const PRIVACY: readonly Section[] = [
 export default function Legal({ kind }: { kind: "terms" | "privacy" }) {
   const terms = kind === "terms";
   useTitle(terms ? "terms" : "privacy", {
-    description: terms ? "the rules for using wag, in plain words." : "what wag keeps, why it keeps it, and how to have it removed.",
+    description: terms ? "the rules for using pup, in plain words." : "what pup keeps, why it keeps it, and how to have it removed.",
   });
   const { support } = useConfig();
   const sections = terms ? TERMS : PRIVACY;
 
   return (
     <>
-      <PageHead title={terms ? "the rules of the yard." : "what wag keeps."}>
-        <p className="m-0">{terms ? "plain words about using wag." : "plain words about your data."}</p>
+      <PageHead title={terms ? "the rules of the yard." : "what pup keeps."}>
+        <p className="m-0">{terms ? "plain words about using pup." : "plain words about your data."}</p>
         <p className="label mt-3">last updated {UPDATED}</p>
       </PageHead>
 

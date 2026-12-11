@@ -102,10 +102,10 @@ function Detail({ cmd, lead }: { cmd: Command; lead: string }) {
 
       {cmd.premium && (
         <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[0.98rem] font-bold">
-          <span className="chip bg-sun text-on-accent">wag+</span>
-          this one is part of wag+.
+          <span className="chip bg-sun text-on-accent">pup+</span>
+          this one is part of pup+.
           <Link to="/premium" className="underline decoration-[3px] underline-offset-4">
-            see wag+
+            see pup+
           </Link>
         </p>
       )}
@@ -114,7 +114,7 @@ function Detail({ cmd, lead }: { cmd: Command; lead: string }) {
 }
 
 export default function Commands() {
-  useTitle("commands", { description: "every command wag knows, searchable by name, with its usage, aliases, who can run it and an example." });
+  useTitle("commands", { description: "every command pup knows, searchable by name, with its usage, aliases, who can run it and an example." });
   const { prefix } = useConfig();
   const pane = useMediaQuery("(min-width: 1280px)");
   const [params, setParams] = useSearchParams();
@@ -186,9 +186,9 @@ export default function Commands() {
 
   return (
     <>
-      <PageHead title="every trick wag knows.">
+      <PageHead title="every trick pup knows.">
         <p className="m-0">
-          {COMMANDS.length} commands across {MODULES.length} toys{PREMIUM_COUNT > 0 ? `, ${PREMIUM_COUNT} of them for wag+` : ""}. type one with <span className="kbd">{prefix}</span> in front, or use the slash version.
+          {COMMANDS.length} commands across {MODULES.length} toys{PREMIUM_COUNT > 0 ? `, ${PREMIUM_COUNT} of them for pup+` : ""}. type one with <span className="kbd">{prefix}</span> in front, or use the slash version.
         </p>
       </PageHead>
 
@@ -314,7 +314,7 @@ export default function Commands() {
                             <span className="block text-[0.95rem] leading-snug text-ink-soft">{c.summary}</span>
                           </span>
                           {needle && MODULE_BY_ID[c.module] && <span className="label hidden shrink-0 sm:block">{MODULE_BY_ID[c.module]?.name}</span>}
-                          {c.premium && <span className="chip shrink-0 bg-sun text-on-accent">wag+</span>}
+                          {c.premium && <span className="chip shrink-0 bg-sun text-on-accent">pup+</span>}
                         </button>
                         {!pane && open && (
                           <div className="mx-1 mb-2 mt-1 rounded-2xl border-[3px] border-line bg-paper-2 p-4">

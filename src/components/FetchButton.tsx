@@ -4,12 +4,12 @@ import { useToast } from "@/lib/toast";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
-/** "fetch wag": the real invite once the bot exists, a friendly "not yet" until then.
+/** "fetch pup": the real invite once the bot exists, a friendly "not yet" until then.
  *  The switch lives in the Worker (DISCORD_CLIENT_ID), so no rebuild is needed to flip it. */
 export function FetchButton({
   size = "md",
   tone = "cherry",
-  label = "fetch wag",
+  label = "fetch pup",
   className,
 }: {
   size?: "sm" | "md" | "lg";
@@ -34,7 +34,7 @@ export function FetchButton({
       tone={tone}
       size={size}
       className={cn(className)}
-      onClick={() => toast("wag is still in the doghouse. the real button lands here the moment it is ready.", "paw")}
+      onClick={() => toast("pup is still in the doghouse. the real button lands here the moment it is ready.", "paw")}
       aria-describedby={undefined}
     >
       <PawPrintIcon size={size === "lg" ? 24 : 20} weight="fill" />

@@ -1,6 +1,6 @@
-# wag
+# pup
 
-The website for **wag**, an all-purpose Discord bot, live at [wag.moe](https://wag.moe).
+The website for **pup**, an all-purpose Discord bot, live at [wag.moe](https://wag.moe).
 This repo is the frontend and a very small Cloudflare Worker. The bot itself is not in here yet.
 
 ## Run it
@@ -26,7 +26,7 @@ npm run build
 ```
 
 `typecheck` runs the app, the Worker and the Vite config, all with strict TypeScript.
-`check:copy` fails on any em dash, en dash or look-alike anywhere in the repo, because wag never uses them.
+`check:copy` fails on any em dash, en dash or look-alike anywhere in the repo, because pup never uses them.
 `build` runs both and then builds the site into `dist/`.
 
 There is no test suite. Verification is the typecheck, the build and looking at it in a browser
@@ -62,9 +62,9 @@ Static files are answered by Cloudflare without running any code. The Worker onl
 
 The site is live and says "soon" wherever the bot would be added. When the bot exists:
 
-1. Create wag's own application at the Discord developer portal. Do not reuse another bot's.
+1. Create pup's own application at the Discord developer portal. Do not reuse another bot's.
 2. Put its application id in `wrangler.jsonc` as `DISCORD_CLIENT_ID` and run `npm run deploy`.
-   Every "fetch wag" button on the site becomes the real invite. No rebuild of the pages is needed
+   Every "fetch pup" button on the site becomes the real invite. No rebuild of the pages is needed
    for later changes either, since the site reads `/api/config` at runtime.
 3. Do the same with `SUPPORT_INVITE` for a `discord.gg` link.
 

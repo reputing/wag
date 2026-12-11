@@ -28,7 +28,7 @@ function put(name: TagName, value: string | undefined): void {
 
 /**
  * Sets what a tab, a search result and a link preview show for the current page: the title
- * ("commands | wag", or the brand line on the front page), the canonical address and the
+ * ("commands | pup", or the brand line on the front page), the canonical address and the
  * description. The HTML shell is the same file for every route and describes the front page,
  * so without this /commands would claim to be a copy of /.
  */

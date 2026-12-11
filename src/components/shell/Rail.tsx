@@ -158,22 +158,22 @@ function CtaRow({ open, mouseY, dock, index }: RowProps) {
         <PawPrintIcon size={24} weight="fill" />
       </Bubble>
       <RowLabel open={open} i={index}>
-        fetch wag
+        fetch pup
       </RowLabel>
     </>
   );
   return (
     <li ref={ref} className="m-0 list-none">
       {invite ? (
-        <a href="/invite" className={ROW} aria-label="fetch wag, add it to your server">
+        <a href="/invite" className={ROW} aria-label="fetch pup, add it to your server">
           {inner}
         </a>
       ) : (
         <button
           type="button"
           className={cn(ROW, "cursor-pointer border-0 bg-transparent")}
-          onClick={() => toast("wag is still in the doghouse. the real button lands here the moment it is ready.", "paw")}
-          aria-label="fetch wag (not out yet)"
+          onClick={() => toast("pup is still in the doghouse. the real button lands here the moment it is ready.", "paw")}
+          aria-label="fetch pup (not out yet)"
         >
           {inner}
         </button>
@@ -191,7 +191,7 @@ export function Rail() {
 
   const [hover, setHover] = useState(false);
   const [kbd, setKbd] = useState(false);
-  const [pinned, setPinned] = useState(() => store.get("wag:rail") === "pinned");
+  const [pinned, setPinned] = useState(() => store.get("pup:rail") === "pinned");
   const open = hover || kbd || pinned;
   const openRef = useRef(open);
   openRef.current = open;
@@ -249,7 +249,7 @@ export function Rail() {
 
   const togglePin = () => {
     setPinned((p) => {
-      store.set("wag:rail", p ? "free" : "pinned");
+      store.set("pup:rail", p ? "free" : "pinned");
       return !p;
     });
   };
@@ -279,7 +279,7 @@ export function Rail() {
         }}
       >
         {/* the logo, ringed by how far down the page you are */}
-        <Link to="/" aria-label="wag, back to the front page" className="relative flex h-[70px] w-full items-center rounded-[22px] no-underline short:h-[62px] tiny:h-[58px]">
+        <Link to="/" aria-label="pup, back to the front page" className="relative flex h-[70px] w-full items-center rounded-[22px] no-underline short:h-[62px] tiny:h-[58px]">
           {/* 58px is the rail's whole inner width, so this sits on the same centre line as the rows below */}
           <span className="relative grid size-[58px] shrink-0 place-items-center">
             <svg className="absolute inset-0 -rotate-90" viewBox="0 0 58 58" aria-hidden>
@@ -295,7 +295,7 @@ export function Rail() {
             className="ml-2 flex min-w-0 flex-col leading-none"
             style={{ opacity: open ? 1 : 0, transform: open ? "none" : "translateX(-8px)", transition: "opacity .2s ease .06s, transform .28s var(--ease-boing) .06s" }}
           >
-            <span className="font-display text-[1.7rem] leading-[1] text-ink">wag</span>
+            <span className="font-display text-[1.7rem] leading-[1] text-ink">pup</span>
             <span className="mt-1 text-[0.76rem] font-bold text-ink-soft">discord bot</span>
           </span>
         </Link>

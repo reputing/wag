@@ -1,5 +1,5 @@
 // Fails the build if a dash-like character gets into the site's words or code.
-// wag writes in short, lowercase, warm sentences and never uses em dashes, en dashes
+// pup writes in short, lowercase, warm sentences and never uses em dashes, en dashes
 // or their look-alikes. This file names them with escapes, so it passes its own check.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, relative } from "node:path";
@@ -31,7 +31,7 @@ function walk(path) {
 for (const entry of SCAN) walk(join(root, entry));
 
 if (hits.length) {
-  console.error("dash character found (wag never uses them):\n" + hits.map((h) => "  " + h).join("\n"));
+  console.error("dash character found (pup never uses them):\n" + hits.map((h) => "  " + h).join("\n"));
   process.exit(1);
 }
 console.log("copy check ok: no em dashes, en dashes or look-alikes");

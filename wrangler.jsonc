@@ -3,6 +3,8 @@
   // and ships it together with worker/index.ts. Secrets (STRIPE_SECRET_KEY and
   // friends, later) go in with `npx wrangler secret put NAME`, never in this file.
   "$schema": "node_modules/wrangler/config-schema.json",
+  // The bot is called pup, but the Worker keeps the name wag: renaming it would make a second Worker and
+  // move the wag.moe domains over, for no gain. Nobody sees this name.
   "name": "wag",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
@@ -17,7 +19,7 @@
     "run_worker_first": ["/api/*", "/invite", "/support"]
   },
   "observability": { "enabled": true },
-  // Public settings. Setting DISCORD_CLIENT_ID is what turns every "fetch wag"
+  // Public settings. Setting DISCORD_CLIENT_ID is what turns every "fetch pup"
   // button on the site from "coming soon" into the real invite, no rebuild needed.
   // DISCORD_PERMISSIONS: 8 is Administrator, the usual ask for an all-purpose
   // moderation bot. Swap in an exact permission integer once the bot's needs are final.

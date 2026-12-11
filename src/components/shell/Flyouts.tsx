@@ -83,7 +83,7 @@ function FlyPremium() {
   const plus = PLANS.find((p) => p.id === "plus");
   return (
     <>
-      <Title>wag+ treats</Title>
+      <Title>pup+ treats</Title>
       <ul className="m-0 flex list-none flex-col gap-2 p-0">
         {(plus?.perks ?? []).slice(0, 3).map((p) => (
           <li key={p} className="flex gap-2 text-[0.92rem] font-bold leading-snug">

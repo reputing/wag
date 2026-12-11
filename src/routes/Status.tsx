@@ -16,10 +16,10 @@ const MOOD: Record<Mood, { icon: Icon; chip: string }> = {
 };
 
 const BOT: Record<Wire["bot"], { mood: Mood; text: string; note: string }> = {
-  prelaunch: { mood: "wait", text: "not launched yet", note: "wag is still in the doghouse. this row turns into a live check the day it opens." },
+  prelaunch: { mood: "wait", text: "not launched yet", note: "pup is still in the doghouse. this row turns into a live check the day it opens." },
   unknown: { mood: "wait", text: "no heartbeat yet", note: "the bot has not checked in. that is normal right after a restart." },
-  online: { mood: "good", text: "online", note: "wag is answering commands." },
-  offline: { mood: "bad", text: "offline", note: "wag is not answering right now. the support server will know more." },
+  online: { mood: "good", text: "online", note: "pup is answering commands." },
+  offline: { mood: "bad", text: "offline", note: "pup is not answering right now. the support server will know more." },
 };
 
 function Row({ name, mood, text, note }: { name: string; mood: Mood; text: string; note: ReactNode }) {
@@ -42,7 +42,7 @@ function Row({ name, mood, text, note }: { name: string; mood: Mood; text: strin
 }
 
 export default function Status() {
-  useTitle("status", { description: "is wag up right now? a straight answer about the site and the bot, checked when you open the page." });
+  useTitle("status", { description: "is pup up right now? a straight answer about the site and the bot, checked when you open the page." });
   const [again, setAgain] = useState(0);
   const s = useStatus(true, again);
 
@@ -57,7 +57,7 @@ export default function Status() {
 
   return (
     <>
-      <PageHead title="is wag okay?">
+      <PageHead title="is pup okay?">
         <p className="m-0">a straight answer, checked when you open this page.</p>
       </PageHead>
 

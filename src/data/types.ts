@@ -16,7 +16,7 @@ export type ModuleId =
 
 export type Tint = "pink" | "sky" | "butter" | "mint" | "lilac" | "peach";
 
-export interface WagModule {
+export interface PupModule {
   id: ModuleId;
   /** the pup name people see first */
   name: string;

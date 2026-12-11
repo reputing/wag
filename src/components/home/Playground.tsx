@@ -15,7 +15,7 @@ import { clamp, cn } from "@/lib/utils";
 
 interface Msg {
   id: string;
-  who: "you" | "wag";
+  who: "you" | "pup";
   time: string;
   input?: string;
   reply?: DemoReply;
@@ -41,7 +41,7 @@ const SCRIPT: readonly { at: number; cmd: string }[] = [
   { at: 8200, cmd: "ban @mochi spamming invites" },
 ];
 
-/** where in a frame we are: typing it, sent, wag is typing, wag has answered */
+/** where in a frame we are: typing it, sent, pup is typing, pup has answered */
 function stageAt(t: number, len: number): { stage: 0 | 1 | 2 | 3; typed: number } {
   if (t < 0.24) return { stage: 0, typed: Math.min(len, Math.ceil((t / 0.24) * len)) };
   if (t < 0.34) return { stage: 1, typed: len };
@@ -126,7 +126,7 @@ export function Playground() {
   const autoMsgs = useMemo<Msg[]>(() => {
     const out: Msg[] = [];
     if (phase >= 1) out.push({ id: `s${step.f}-you`, who: "you", time: clock.current, input: `${lead}${frame.cmd}` });
-    if (phase >= 3) out.push({ id: `s${step.f}-wag`, who: "wag", time: clock.current, reply: runDemo(frame.cmd, prefix).reply });
+    if (phase >= 3) out.push({ id: `s${step.f}-pup`, who: "pup", time: clock.current, reply: runDemo(frame.cmd, prefix).reply });
     return out;
   }, [phase, step.f, frame.cmd, lead, prefix]);
 
@@ -153,14 +153,14 @@ export function Playground() {
       schedule(() => {
         const { reply } = runDemo(raw, prefix);
         setTyping(false);
-        const theirs: Msg = { id: `m${idRef.current++}`, who: "wag", time: nowLabel(), reply };
+        const theirs: Msg = { id: `m${idRef.current++}`, who: "pup", time: nowLabel(), reply };
         setMsgs((m) => [...m, theirs].slice(-14));
       }, 650 + Math.min(raw.length * 12, 500));
     },
     [prefix],
   );
 
-  // on a small screen the first scroll here makes wag show off a little. Any touch from you stops it for good.
+  // on a small screen the first scroll here makes pup show off a little. Any touch from you stops it for good.
   useEffect(() => {
     if (!seen || !script.current || pinned) return;
     SCRIPT.forEach((s) =>
@@ -256,7 +256,7 @@ export function Playground() {
           <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,27rem)_minmax(0,1fr)] lg:gap-16">
             <Reveal className="flex flex-col">
               <h2 id="try-title" className={cn("text-[clamp(2.3rem,4vw,3.4rem)]", pinned && "lg:text-[clamp(2.1rem,3.3vw,3rem)]")}>
-                try wag before you fetch it.
+                try pup before you fetch it.
               </h2>
               <p className="mt-5 text-[1.1rem] text-ink-soft">
                 these are the real commands, running on sample data. nothing you type leaves your browser.
@@ -285,8 +285,8 @@ export function Playground() {
 
               {pinned ? (
                 <div className="mt-6">
-                  <p className="label m-0 mb-2.5">keep scrolling and wag shows off. or take over below.</p>
-                  <ol className="m-0 grid list-none gap-1.5 p-0" aria-label="the commands wag runs as you scroll">
+                  <p className="label m-0 mb-2.5">keep scrolling and pup shows off. or take over below.</p>
+                  <ol className="m-0 grid list-none gap-1.5 p-0" aria-label="the commands pup runs as you scroll">
                     {FRAMES.map((fr, i) => {
                       const m = MODULE_BY_ID[fr.mod];
                       if (!m) return null;
@@ -362,7 +362,7 @@ export function Playground() {
                   <ul ref={list} tabIndex={0} className="m-0 flex min-h-0 flex-1 list-none flex-col gap-5 overflow-y-auto overscroll-contain p-5 scrollbar-none" aria-live="polite" aria-label="chat preview">
                     {shownMsgs.length === 0 && !shownTyping && (
                       <li className="m-auto max-w-[16rem] list-none text-center text-[1.05rem] font-bold leading-snug text-ink-soft">
-                        quiet in here. pick a command and wag will answer.
+                        quiet in here. pick a command and pup will answer.
                       </li>
                     )}
                     {shownMsgs.map((m) => (

@@ -20,7 +20,7 @@ function readTheme(): Theme {
 
 export function PrefsProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(readTheme);
-  const [wiggles, setWiggles] = useState<boolean>(() => store.get("wag:wiggles") !== "off");
+  const [wiggles, setWiggles] = useState<boolean>(() => store.get("pup:wiggles") !== "off");
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -36,14 +36,14 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
   const toggleTheme = useCallback(() => {
     setTheme((t) => {
       const next: Theme = t === "day" ? "night" : "day";
-      store.set("wag:theme", next);
+      store.set("pup:theme", next);
       return next;
     });
   }, []);
 
   const toggleWiggles = useCallback(() => {
     setWiggles((w) => {
-      store.set("wag:wiggles", w ? "off" : "on");
+      store.set("pup:wiggles", w ? "off" : "on");
       return !w;
     });
   }, []);

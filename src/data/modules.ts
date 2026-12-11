@@ -1,6 +1,6 @@
-import type { Tint, WagModule } from "@/data/types";
+import type { Tint, PupModule } from "@/data/types";
 
-export const MODULES: readonly WagModule[] = [
+export const MODULES: readonly PupModule[] = [
   { id: "guard", name: "guard dog", plain: "moderation", tint: "pink", blurb: "ban, kick, timeout and warn, with a paper trail every mod can read." },
   { id: "watch", name: "watchdog", plain: "security", tint: "sky", blurb: "anti nuke, anti raid, join gates and filters that keep working while you sleep." },
   { id: "trail", name: "scent trail", plain: "logging", tint: "butter", blurb: "every edit, delete, join and mod action, sniffed out and filed in the right channel." },
@@ -17,7 +17,7 @@ export const MODULES: readonly WagModule[] = [
   { id: "utility", name: "sniffer", plain: "utility", tint: "sky", blurb: "info, avatars, weather, translate, reminders and all the small stuff." },
 ] as const;
 
-export const MODULE_BY_ID: Readonly<Record<string, WagModule>> = Object.fromEntries(MODULES.map((m) => [m.id, m]));
+export const MODULE_BY_ID: Readonly<Record<string, PupModule>> = Object.fromEntries(MODULES.map((m) => [m.id, m]));
 
 /** the css variable that holds a tint, so tiles stay on palette in day and night */
 export function tintVar(t: Tint): string {

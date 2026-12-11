@@ -51,7 +51,7 @@ export function Footer() {
           <li><Link to="/status" className={link}>status</Link></li>
         </Col>
 
-        <Col title="get wag">
+        <Col title="get pup">
           <li>
             {invite ? (
               <a href="/invite" className={link}>add to discord</a>
@@ -78,7 +78,7 @@ export function Footer() {
       <div className="-mb-[0.2em] flex h-[clamp(7rem,24vw,19rem)] justify-center overflow-hidden text-[clamp(9rem,33vw,27rem)]">
         <motion.div className="flex" style={reduce ? undefined : { y: rise }}>
           {/* --paper is cream by day but a deep plum at night, which would make the big name a silhouette on the grass, so night swaps in the cream ink */}
-          <Wordmark className="wag-idle dark:[--wm-fill:var(--ink)]" round />
+          <Wordmark className="pup-idle dark:[--wm-fill:var(--ink)]" round />
         </motion.div>
       </div>
     </footer>

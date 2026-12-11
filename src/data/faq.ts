@@ -5,19 +5,19 @@ export interface Faq {
 
 export const FAQ: readonly Faq[] = [
   {
-    q: "is wag free?",
-    a: "the core of wag is free: moderation, security, logging, tickets, levels and the rest. wag+ is for extras like your own bot name and avatar, higher limits and fancier rank cards. premium opens at launch.",
+    q: "is pup free?",
+    a: "the core of pup is free: moderation, security, logging, tickets, levels and the rest. pup+ is for extras like your own bot name and avatar, higher limits and fancier rank cards. premium opens at launch.",
   },
   {
     q: "when can i add it to my server?",
-    a: "wag is still in the doghouse, learning its last tricks. this site goes first so you can see where it is headed. the fetch button turns into the real invite the moment the bot is ready.",
+    a: "pup is still in the doghouse, learning its last tricks. this site goes first so you can see where it is headed. the fetch button turns into the real invite the moment the bot is ready.",
   },
   {
-    q: "what permissions does wag need?",
-    a: "wag asks for administrator because anti nuke and anti raid have to act fast. you can take permissions away, and wag will tell you exactly which features pause when it cannot do something.",
+    q: "what permissions does pup need?",
+    a: "pup asks for administrator because anti nuke and anti raid have to act fast. you can take permissions away, and pup will tell you exactly which features pause when it cannot do something.",
   },
   {
-    q: "does wag read my messages?",
+    q: "does pup read my messages?",
     a: "only to run the features you turn on, like filters, levels or logs. it keeps what a feature needs and nothing else, and you can wipe a feature’s data whenever you like.",
   },
   {

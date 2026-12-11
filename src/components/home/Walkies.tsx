@@ -26,7 +26,7 @@ function Sample({ children, tilt, className }: { children: React.ReactNode; tilt
 function InviteSample() {
   return (
     <Sample tilt={1.6}>
-      <p className="m-0 font-display text-[1.25rem]">add wag to</p>
+      <p className="m-0 font-display text-[1.25rem]">add pup to</p>
       <div className="mt-3 flex items-center gap-3 rounded-2xl border-[2.5px] border-line bg-paper-2 px-3 py-2.5">
         <span className="grid size-9 place-items-center rounded-xl border-2 border-line bg-t-lilac font-display text-[1rem] text-ink">y</span>
         <span className="flex-1 text-[1.02rem] font-bold">your server</span>
@@ -103,9 +103,9 @@ function WalkSample() {
 }
 
 const STOPS = [
-  { title: "fetch wag", copy: "pick your server, press add and say yes to the permissions. that is the whole invite.", visual: <InviteSample /> },
+  { title: "fetch pup", copy: "pick your server, press add and say yes to the permissions. that is the whole invite.", visual: <InviteSample /> },
   { title: "set up the toys", copy: "run the setup command and switch on what you need. every toy works on its own, so you only get what you asked for.", visual: <ToysSample /> },
-  { title: "go for a walk", copy: "wag keeps watch, writes things down and greets newcomers. you only step in when a human is needed.", visual: <WalkSample /> },
+  { title: "go for a walk", copy: "pup keeps watch, writes things down and greets newcomers. you only step in when a human is needed.", visual: <WalkSample /> },
 ] as const;
 
 /* ------------------------------------------------------------------------- */

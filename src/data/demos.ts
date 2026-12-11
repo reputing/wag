@@ -148,7 +148,7 @@ const DEMOS: Record<string, Demo> = {
       embed: {
         tone: off ? "butter" : "mint",
         title: off ? "antinuke is off" : "antinuke is on",
-        description: off ? "your server is not protected from mass actions right now." : "wag is watching for mass bans, kicks and channel deletes.",
+        description: off ? "your server is not protected from mass actions right now." : "pup is watching for mass bans, kicks and channel deletes.",
         fields: off
           ? undefined
           : [
@@ -310,7 +310,7 @@ const DEMOS: Record<string, Demo> = {
 
   "vc lock": () => ({ text: "your voice channel is locked. only people you invite can join." }),
 
-  invite: () => ({ text: "add wag to your server: **wag.moe/invite**" }),
+  invite: () => ({ text: "add pup to your server: **wag.moe/invite**" }),
 
   ping: () => ({ text: "pong. quick as a pup." }),
 
@@ -333,7 +333,7 @@ const DEMOS: Record<string, Demo> = {
     return {
       embed: {
         tone: "sky",
-        title: "wag help",
+        title: "pup help",
         description: `there are **${COMMANDS.length} commands**. try \`${prefix}help ban\`, or browse them all at wag.moe/commands.`,
         fields: [{ name: "start here", value: `\`${prefix}rank\`  \`${prefix}ban\`  \`${prefix}poll\`  \`${prefix}antinuke\``, inline: false }],
       },

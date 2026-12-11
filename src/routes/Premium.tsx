@@ -14,20 +14,20 @@ import { useToast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 const EXTRAS: readonly { icon: Icon; tint: Tint; title: string; copy: string }[] = [
-  { icon: PaletteIcon, tint: "pink", title: "your own name and face", copy: "rename wag and give it your server’s avatar, so it feels like it was always yours." },
+  { icon: PaletteIcon, tint: "pink", title: "your own name and face", copy: "rename pup and give it your server’s avatar, so it feels like it was always yours." },
   { icon: CookieIcon, tint: "butter", title: "rank cards with a look", copy: "your own backgrounds on rank cards, plus xp boosts for the moments that deserve them." },
   { icon: GaugeIcon, tint: "sky", title: "more room to play", copy: "higher limits on feeds, autoresponders and scheduled messages, for servers that outgrow the basics." },
-  { icon: LifebuoyIcon, tint: "mint", title: "help that comes first", copy: "when something is stuck, you go to the front of the line with the people who build wag." },
+  { icon: LifebuoyIcon, tint: "mint", title: "help that comes first", copy: "when something is stuck, you go to the front of the line with the people who build pup." },
 ];
 
 const STEPS = [
-  { title: "pick a server", copy: "wag+ belongs to a server, so you choose which one gets the extras." },
+  { title: "pick a server", copy: "pup+ belongs to a server, so you choose which one gets the extras." },
   { title: "check out on stripe", copy: "payment happens on stripe’s own page, then you are sent straight back here." },
   { title: "it switches on", copy: "the extras appear in that server by themselves. nothing to set up first." },
 ] as const;
 
 export default function Premium() {
-  useTitle("premium", { description: "wag is free. wag+ adds your own bot name and avatar, rank card looks and more room to play. see what the extra gets you." });
+  useTitle("premium", { description: "pup is free. pup+ adds your own bot name and avatar, rank card looks and more room to play. see what the extra gets you." });
   const { checkout, support } = useConfig();
   const { toast } = useToast();
   const [per, setPer] = useState<"monthly" | "yearly">("monthly");
@@ -35,7 +35,7 @@ export default function Premium() {
 
   const buy = async () => {
     if (!checkout) {
-      toast("wag+ opens at launch. nothing to pay for yet, and nothing was charged.", "paw");
+      toast("pup+ opens at launch. nothing to pay for yet, and nothing was charged.", "paw");
       return;
     }
     setBusy(true);
@@ -57,8 +57,8 @@ export default function Premium() {
 
   return (
     <>
-      <PageHead title="make wag yours.">
-        <p className="m-0">the free wag is the whole bot. wag+ is for servers that want the finishing touches: your own name, your own look and more room to play.</p>
+      <PageHead title="make pup yours.">
+        <p className="m-0">the free pup is the whole bot. pup+ is for servers that want the finishing touches: your own name, your own look and more room to play.</p>
       </PageHead>
 
       <section aria-label="plans" className="pb-24">
@@ -92,7 +92,7 @@ export default function Premium() {
                     p.id === "plus" ? (
                       <Button tone="sun" onClick={buy} disabled={busy} aria-busy={busy}>
                         <PawPrintIcon size={20} weight="fill" />
-                        {busy ? "opening checkout" : "get wag+"}
+                        {busy ? "opening checkout" : "get pup+"}
                       </Button>
                     ) : (
                       <FetchButton />
@@ -152,7 +152,7 @@ export default function Premium() {
           <Reveal className="mt-16 flex flex-wrap items-center justify-center gap-4">
             <Button tone="sun" size="lg" onClick={buy} disabled={busy}>
               <PawPrintIcon size={24} weight="fill" />
-              get wag+
+              get pup+
             </Button>
             {support ? (
               <ButtonLink href="/support" size="lg" tone="sky">

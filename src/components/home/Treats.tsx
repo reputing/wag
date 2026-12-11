@@ -11,7 +11,7 @@ export function Treats() {
             two collars to pick from.
           </h2>
           <p className="mx-auto mt-5 max-w-[34rem] text-[1.12rem] text-ink-soft">
-            the free one is the whole bot. wag+ is for servers that want wag to feel like their own.
+            the free one is the whole bot. pup+ is for servers that want pup to feel like their own.
           </p>
         </Reveal>
 

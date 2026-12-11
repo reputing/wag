@@ -3,8 +3,8 @@
 (function () {
   var d = document.documentElement;
   try {
-    d.setAttribute("data-theme", localStorage.getItem("wag:theme") === "night" ? "night" : "day");
-    if (localStorage.getItem("wag:wiggles") === "off") d.setAttribute("data-motion", "off");
+    d.setAttribute("data-theme", localStorage.getItem("pup:theme") === "night" ? "night" : "day");
+    if (localStorage.getItem("pup:wiggles") === "off") d.setAttribute("data-motion", "off");
   } catch (e) {
     d.setAttribute("data-theme", "day");
   }

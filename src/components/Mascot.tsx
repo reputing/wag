@@ -16,7 +16,7 @@ export function hasMascot(slot: MascotSlot): boolean {
   return mascot(slot) !== undefined;
 }
 
-/** wag's little mark: the logo art if there is some, a paw on a cherry sticker if not */
+/** pup's little mark: the logo art if there is some, a paw on a cherry sticker if not */
 export function BrandMark({ size = 44, className, bare = false }: { size?: number; className?: string; bare?: boolean }) {
   const src = mascot("logo");
   if (src) {

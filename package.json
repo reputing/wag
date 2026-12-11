@@ -1,9 +1,9 @@
 {
-  "name": "wag",
+  "name": "pup",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "wag.moe, the front door of the wag discord bot",
+  "description": "wag.moe, the front door of the pup discord bot",
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.worker.json --noEmit && tsc -p tsconfig.node.json --noEmit",

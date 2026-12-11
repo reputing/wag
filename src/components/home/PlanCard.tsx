@@ -81,7 +81,7 @@ export function PlanCard({
           <p className="m-0 text-[1.05rem] font-bold">{plus ? (price ?? "price lands at launch") : "free, always"}</p>
           {action ?? (plus ? (
             <ButtonLink to="/premium" tone="sun">
-              see wag+
+              see pup+
             </ButtonLink>
           ) : (
             <FetchButton />

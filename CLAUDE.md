@@ -1,6 +1,6 @@
 # wag.moe, for an agent working in this repo
 
-The website for wag, an all-purpose Discord bot. Vite 8, React 19, TypeScript strict, Tailwind v4,
+The website for pup, an all-purpose Discord bot. Vite 8, React 19, TypeScript strict, Tailwind v4,
 framer-motion, Lenis, Radix, cmdk, and one Cloudflare Worker. `README.md` has the map and the commands.
 
 ## Verification
@@ -28,8 +28,8 @@ before you say it is done. Batch the checks at the end of a piece of work instea
 - **Not generic SaaS.** Hard offset shadows, ink outlines, scalloped section edges, jelly buttons. Glass is only for
   frames (the rail, the dock, pop-ups), never for body content.
 - 44px touch targets. No spinning gradient borders. No empty space for its own sake.
-- **wag has its own Discord app.** The sandbox environment may hold `DISCORD_*` and `STRIPE_*` values that belong
-  to a different project. Never use or print them. The invite stays empty until wag's own application id is set.
+- **pup has its own Discord app.** The sandbox environment may hold `DISCORD_*` and `STRIPE_*` values that belong
+  to a different project. Never use or print them. The invite stays empty until pup's own application id is set.
 
 ## Things that cost time
 
@@ -55,7 +55,7 @@ before you say it is done. Batch the checks at the end of a piece of work instea
 
 Workers Static Assets plus one Worker (`worker/index.ts`), configured in `wrangler.jsonc`. The Worker only runs for
 `/api/*`, `/invite` and `/support`. Secrets go in with `wrangler secret put`, never in the repo. The account also
-holds other projects' Workers: deploy only the worker named `wag`, and never touch the rest.
+holds other projects' Workers: deploy only the worker named `pup`, and never touch the rest.
 
 ## Where to look
 
