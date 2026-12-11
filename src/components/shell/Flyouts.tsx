@@ -5,6 +5,7 @@ import { COMMANDS, commandsIn } from "@/data/commands";
 import { MODULES } from "@/data/modules";
 import { MODULE_ICON } from "@/data/moduleIcons";
 import { PLANS } from "@/data/plans";
+import { DOC_BY_SLUG, DOC_META } from "@/docs/index";
 import { useScrollSpy } from "@/lib/hooks";
 import { useStatus } from "@/lib/status";
 import { cn } from "@/lib/utils";
@@ -79,6 +80,58 @@ function FlyCommands() {
   );
 }
 
+/** the guides people open first. The rest are one click further, on the docs page. */
+const FIRST_GUIDES = ["getting-started", "permissions", "moderation", "security", "variables", "troubleshooting"] as const;
+
+function FlyDocs() {
+  return (
+    <>
+      <Title>{DOC_META.length} guides</Title>
+      <ul className="m-0 flex list-none flex-col gap-1 p-0">
+        {FIRST_GUIDES.map((slug) => {
+          const d = DOC_BY_SLUG[slug];
+          if (!d) return null;
+          return (
+            <li key={slug}>
+              <Link to={`/docs/${slug}`} tabIndex={-1} className="flex min-h-10 items-center gap-2.5 rounded-2xl px-2 text-[0.94rem] font-bold leading-tight no-underline hover:bg-paper">
+                <d.icon size={18} weight="bold" className="shrink-0" />
+                <span className="min-w-0 flex-1 truncate">{d.title}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      <Link to="/docs" tabIndex={-1} className="mt-2 flex min-h-10 items-center justify-center rounded-2xl border-[2.5px] border-line bg-paper px-3 text-[0.9rem] font-extrabold no-underline shadow-[0_3px_0_var(--line)]">
+        see all guides
+      </Link>
+    </>
+  );
+}
+
+/** the dashboard lives outside this layout, so the flyout only points at it. The sample server is the way in until there is a login. */
+function FlyDashboard() {
+  const rows = [
+    { to: "/dashboard", label: "pick a server" },
+    { to: "/dashboard/mochis-den", label: "see an overview" },
+    { to: "/dashboard/mochis-den/toys", label: "flip the toys" },
+  ];
+  return (
+    <>
+      <Title>the control room</Title>
+      <ul className="m-0 flex list-none flex-col gap-1 p-0">
+        {rows.map((r) => (
+          <li key={r.to}>
+            <Link to={r.to} tabIndex={-1} className="flex min-h-10 items-center rounded-2xl px-2 text-[0.96rem] font-bold no-underline hover:bg-paper">
+              {r.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 rounded-2xl border-2 border-dotted border-line/50 px-3 py-2 text-[0.85rem] font-bold text-ink-soft">runs on sample servers until pup launches.</p>
+    </>
+  );
+}
+
 function FlyPremium() {
   const plus = PLANS.find((p) => p.id === "plus");
   return (
@@ -124,11 +177,13 @@ function FlyStatus() {
 const BODY: Record<NavId, () => ReactNode> = {
   home: () => <FlyHome />,
   commands: () => <FlyCommands />,
+  docs: () => <FlyDocs />,
+  dashboard: () => <FlyDashboard />,
   premium: () => <FlyPremium />,
   status: () => <FlyStatus />,
 };
 
-export const FLY_WIDTH: Record<NavId, number> = { home: 244, commands: 320, premium: 288, status: 268 };
+export const FLY_WIDTH: Record<NavId, number> = { home: 244, commands: 320, docs: 292, dashboard: 276, premium: 288, status: 268 };
 
 interface FlyoutProps {
   id: NavId;

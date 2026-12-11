@@ -1,4 +1,4 @@
-import { lazy } from "react";
+import { Suspense, lazy } from "react";
 import { Route, Routes } from "react-router-dom";
 import { Layout } from "@/components/shell/Layout";
 import Home from "@/routes/Home";
@@ -11,8 +11,14 @@ import { ToastProvider } from "@/lib/toast";
 const Commands = lazy(() => import("@/routes/Commands"));
 const Premium = lazy(() => import("@/routes/Premium"));
 const Status = lazy(() => import("@/routes/Status"));
+const Docs = lazy(() => import("@/routes/Docs"));
+const DocsArticle = lazy(() => import("@/routes/DocsArticle"));
+const Changelog = lazy(() => import("@/routes/Changelog"));
+const Help = lazy(() => import("@/routes/Help"));
+const EmbedTool = lazy(() => import("@/routes/EmbedTool"));
 const Legal = lazy(() => import("@/routes/Legal"));
 const NotFound = lazy(() => import("@/routes/NotFound"));
+const DashApp = lazy(() => import("@/dash/DashApp"));
 
 export default function App() {
   return (
@@ -21,9 +27,23 @@ export default function App() {
         <ToastProvider>
           <PaletteProvider>
             <Routes>
+              {/* the dashboard is an app of its own, with its own frame, so it sits outside the front page layout */}
+              <Route
+                path="dashboard/*"
+                element={
+                  <Suspense fallback={<div className="min-h-dvh" aria-busy="true" />}>
+                    <DashApp />
+                  </Suspense>
+                }
+              />
               <Route element={<Layout />}>
                 <Route index element={<Home />} />
                 <Route path="commands" element={<Commands />} />
+                <Route path="docs" element={<Docs />} />
+                <Route path="docs/:slug" element={<DocsArticle />} />
+                <Route path="changelog" element={<Changelog />} />
+                <Route path="help" element={<Help />} />
+                <Route path="tools/embed" element={<EmbedTool />} />
                 <Route path="premium" element={<Premium />} />
                 <Route path="status" element={<Status />} />
                 <Route path="terms" element={<Legal kind="terms" />} />

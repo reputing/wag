@@ -8,6 +8,11 @@
 /* short windows. tiny is registered after short, so it wins where both match */
 @custom-variant short (@media (max-height: 700px));
 @custom-variant tiny (@media (max-height: 620px));
+/* the rail has eleven rows and needs its own, taller thresholds, so the hero and the dock keep theirs.
+   Each one wins over the one before it. */
+@custom-variant rail-snug (@media (max-height: 800px));
+@custom-variant rail-tight (@media (max-height: 705px));
+@custom-variant rail-squeezed (@media (max-height: 636px));
 
 /* ------------------------------------------------------------------------- */
 /* tokens                                                                     */
@@ -330,7 +335,8 @@
   .btn-cherry { --btn-bg: var(--cherry); --btn-fg: var(--on-accent); }
   .btn-sun { --btn-bg: var(--sun); --btn-fg: var(--on-accent); }
   .btn-sky { --btn-bg: var(--t-sky); --btn-fg: var(--ink); }
-  .btn-ink { --btn-bg: var(--line); --btn-fg: var(--paper); }
+  /* ink is the reading colour in both themes: dark brown by day, cream at night, so its label is --paper either way */
+  .btn-ink { --btn-bg: var(--ink); --btn-fg: var(--paper); }
   .btn-lg { min-height: 58px; padding: 0 1.9rem; font-size: 1.15rem; }
   .btn-sm { min-height: 40px; padding: 0 1.05rem; font-size: 0.92rem; box-shadow: 0 4px 0 var(--line); }
 

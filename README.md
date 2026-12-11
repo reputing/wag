@@ -36,11 +36,13 @@ There is no test suite. Verification is the typecheck, the build and looking at 
 
 | path | what |
 | --- | --- |
-| `src/routes/` | the pages: Home, Commands, Premium, Status, Legal (terms and privacy), NotFound |
-| `src/components/home/` | the sections of the front page: hero, playground, toy box, walkies, treats, faq |
+| `src/routes/` | the pages: Home, Commands, Docs and DocsArticle, Premium, Status, Help, Changelog, EmbedTool, Legal (terms and privacy), NotFound |
+| `src/components/home/` | the sections of the front page: hero, playground, toy box, walkies, control room, treats, faq |
 | `src/components/shell/` | the translucent rail, the phone dock, the command palette, the sky, the footer, the scroll paw |
-| `src/components/ui/` | small pieces: buttons, glyph tiles, accordion, reveal, page heads |
-| `src/data/` | the command catalogue (14 toys, 160 commands), plans, faq, chat demos. Draft product copy, edit freely |
+| `src/components/ui/` | small pieces: buttons, glyph tiles, accordion, reveal, callout, page heads |
+| `src/dash/` | the dashboard, an app of its own at `/dashboard` (see below) |
+| `src/docs/` | the guides: `index.ts` is the list (cheap, the palette reads it), `content.ts` is the text, `Blocks.tsx` draws it, `search.ts` searches it |
+| `src/data/` | the command catalogue (14 toys, 160 commands), plans, faq, chat demos, changelog. Draft product copy, edit freely |
 | `src/index.css` | design tokens for day and night, the sticker, jelly button and wordmark styles |
 | `worker/index.ts` | the only server code (see below) |
 | `public/_headers` | security headers and the CSP, applied by Cloudflare to the static files |
@@ -57,6 +59,32 @@ Static files are answered by Cloudflare without running any code. The Worker onl
 | `GET /api/status` | `{ site, bot, at }`, which the status page shows |
 | `POST /api/checkout` | answers 501 `checkout_not_ready` until Stripe is wired up |
 | `GET /invite`, `GET /support` | 302 to Discord, or home with a note while there is no bot or server yet |
+
+## The dashboard
+
+`/dashboard` is the control room people will use once the bot exists. It is built and working now, on
+**sample data**, so the bot can be built against a finished design:
+
+- four sample servers (`src/dash/sample.ts`), with members, channels, roles, cases and a leaderboard made up
+  from a seeded random number generator, so they look the same on every visit. The preview chip on every page says so.
+- every setting really saves, but only in the browser (`localStorage["pup:dash:v1"]`). Nothing is sent anywhere.
+- sign in is a button that says it opens at launch.
+- `src/dash/schema.ts` describes every toy page as data (sections, fields, defaults). Adding a setting is one
+  line there, and the page, the save bar and the "unsaved changes" guard all follow.
+- the dashboard sits outside the front page layout (`App.tsx`), has its own sidebar and phone dock, and does not use smooth scrolling.
+  It is `noindex` and is not in the sitemap.
+
+To connect the real bot: keep `src/dash/types.ts` as the contract, replace the sample lists in `sample.ts` with
+fetches from the Worker, and make `save` and `discard` in `src/dash/store.tsx` call the API instead of `localStorage`.
+The pages and the form kit do not need to change.
+
+## The docs
+
+Guides live in `src/docs/`. To add one: add a row to `DOC_META` in `index.ts` and its blocks to `DOC_BODY` in
+`content.ts` (paragraphs, headings, steps, lists, tips, warnings, command chips, tables). The hub, the search,
+the palette, the sitemap list in `public/sitemap.xml` and the "next guide" links follow the order of `DOC_META`,
+except the sitemap, which is edited by hand. Command names in `cmds(...)` should match `src/data/commands.ts`.
+The guides describe how pup is meant to work at launch and need checking against the real bot as it lands.
 
 ## Turning on the invite
 

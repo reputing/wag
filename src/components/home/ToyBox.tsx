@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { useCalm } from "@/lib/prefs";
 import { Tabs } from "radix-ui";
 import { ArrowRightIcon } from "@phosphor-icons/react";
 import { ButtonLink } from "@/components/ui/Button";
@@ -74,7 +75,7 @@ function Panel({ id }: { id: ModuleId }) {
 export function ToyBox() {
   const [id, setId] = useState<ModuleId>("guard");
   const pile = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const { scrollYProgress } = useScroll({ target: pile, offset: ["start end", "end start"] });
   const tint = MODULE_BY_ID[id]?.tint ?? "pink";
 

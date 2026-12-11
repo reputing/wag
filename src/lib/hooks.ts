@@ -46,6 +46,44 @@ export function useScrollSpy(ids: readonly string[], enabled = true): string | n
   return active;
 }
 
+/**
+ * Which heading of a long article the reader is on: the last one whose top has passed a line a third of the way
+ * down the window, and the last one of all once the bottom of the page is reached. Unlike {@link useScrollSpy}
+ * this follows lines of text, which are too thin for an intersection observer to say much about.
+ */
+export function useHeadingSpy(ids: readonly string[]): string | null {
+  const [active, setActive] = useState<string | null>(ids[0] ?? null);
+  const key = ids.join("|");
+  useEffect(() => {
+    if (!ids.length) return;
+    let raf = 0;
+    const read = () => {
+      raf = 0;
+      const line = window.innerHeight * 0.32;
+      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      let current = ids[0] ?? null;
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= line) current = id;
+      }
+      setActive(atEnd && window.scrollY > 0 ? (ids[ids.length - 1] ?? current) : current);
+    };
+    const on = () => {
+      if (!raf) raf = requestAnimationFrame(read);
+    };
+    read();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => {
+      window.removeEventListener("scroll", on);
+      window.removeEventListener("resize", on);
+      cancelAnimationFrame(raf);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return active;
+}
+
 /** run a callback on a pressed key anywhere, unless the person is typing */
 export function useHotkey(match: (e: KeyboardEvent) => boolean, run: (e: KeyboardEvent) => void): void {
   const runRef = useRef(run);

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from "framer-motion";
+import { motion, useMotionValue, useScroll, useSpring, useTransform, useVelocity } from "framer-motion";
+import { useCalm } from "@/lib/prefs";
 import { CheckIcon, MedalIcon } from "@phosphor-icons/react";
 import { FetchButton } from "@/components/FetchButton";
 import { ButtonLink } from "@/components/ui/Button";
@@ -25,7 +26,7 @@ export function PlanCard({
 }) {
   const plus = plan.id === "plus";
   const price = priceLabel(plan, per);
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const rest = side * 0.9;
 
   const { scrollY } = useScroll();

@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from "framer-motion";
+import { motion, useMotionValue, useMotionValueEvent, useScroll, useSpring } from "framer-motion";
+import { useCalm } from "@/lib/prefs";
 import { CaretDownIcon, CheckCircleIcon, CookieIcon, HandWavingIcon, ShieldCheckIcon, type Icon } from "@phosphor-icons/react";
 import { Glyph } from "@/components/ui/Glyph";
 import { Reveal } from "@/components/ui/Reveal";
@@ -179,7 +180,7 @@ export function Walkies() {
   const anchors = useRef<(HTMLElement | null)[]>([]);
   const [geo, setGeo] = useState<Geo | null>(null);
   const [reached, setReached] = useState(0);
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const { prefix } = useConfig();
 
   const measure = useCallback(() => {

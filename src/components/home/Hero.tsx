@@ -1,5 +1,6 @@
 import { useRef } from "react";
-import { motion, stagger, useAnimate, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { motion, stagger, useAnimate, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { useCalm } from "@/lib/prefs";
 import { FetchButton } from "@/components/FetchButton";
 import { Mascot } from "@/components/Mascot";
 import { ButtonLink } from "@/components/ui/Button";
@@ -73,7 +74,7 @@ function HeroWord({ progress, live }: { progress: MotionValue<number>; live: boo
 export function Hero() {
   const { invite } = useConfig();
   const section = useRef<HTMLElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const live = !reduce;
 
   // as the page moves on, the letters come apart and the words under them trail behind

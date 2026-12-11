@@ -1,12 +1,13 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Command } from "cmdk";
 import { Dialog, VisuallyHidden } from "radix-ui";
 import { ArrowBendDownLeftIcon, MagnifyingGlassIcon, MoonIcon, SparkleIcon, SunIcon } from "@phosphor-icons/react";
 import { COMMANDS, usage } from "@/data/commands";
-import { MODULES, MODULE_BY_ID } from "@/data/modules";
+import { MODULES } from "@/data/modules";
 import { MODULE_ICON } from "@/data/moduleIcons";
-import { HOME_SECTIONS, NAV, jumpTo } from "@/components/shell/nav";
+import { HOME_SECTIONS, MORE, NAV, jumpTo } from "@/components/shell/nav";
+import { DOC_META } from "@/docs/index";
 import { useConfig } from "@/lib/config";
 import { usePalette } from "@/lib/palette";
 import { usePrefs } from "@/lib/prefs";
@@ -14,6 +15,46 @@ import { cn } from "@/lib/utils";
 
 const ITEM =
   "flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border-[2.5px] border-transparent px-3 text-[0.98rem] font-bold data-[selected=true]:border-line data-[selected=true]:bg-t-butter data-[selected=true]:text-ink";
+const GROUP_HEAD =
+  "[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:text-[0.82rem] [&_[cmdk-group-heading]]:text-ink-soft";
+
+type GroupId = "go to" | "do" | "guides" | "toys" | "commands";
+/** the order the groups appear in when nothing has been typed, and the tie-break when two score the same */
+const ORDER: readonly GroupId[] = ["go to", "do", "guides", "toys", "commands"];
+
+interface Entry {
+  id: string;
+  group: GroupId;
+  /** what people would type to mean this: a name, its aliases. These count the most. */
+  names: readonly string[];
+  /** anything else it can be found by */
+  extra: string;
+  node: ReactNode;
+  run: () => void;
+  tall?: boolean;
+}
+
+/**
+ * How well what was typed fits an entry, from 0 (not at all) to 100 (it is the name).
+ * cmdk's own matching lets any letters in order count, which made a search for "ban" light up half the
+ * palette once guides were in it, so ranking is done here: the name beats a word in the name, which
+ * beats a mention in the small print.
+ */
+export function fit(names: readonly string[], extra: string, q: string): number {
+  let best = 0;
+  for (const raw of names) {
+    const n = raw.toLowerCase();
+    if (n === q) best = Math.max(best, 100);
+    else if (n.startsWith(q)) best = Math.max(best, 85);
+    else if (n.split(/[^a-z0-9+]+/).some((w) => w.startsWith(q))) best = Math.max(best, 70);
+    else if (n.includes(q)) best = Math.max(best, 55);
+  }
+  if (best) return best;
+  const hay = `${names.join(" ")} ${extra}`.toLowerCase();
+  if (hay.includes(q)) return 35;
+  const words = q.split(/\s+/).filter(Boolean);
+  return words.length > 1 && words.every((w) => hay.includes(w)) ? 25 : 0;
+}
 
 /** ctrl or cmd + K, or just / : jump anywhere, find any command */
 export function Palette() {
@@ -22,6 +63,12 @@ export function Palette() {
   const { pathname } = useLocation();
   const { prefix } = useConfig();
   const { theme, toggleTheme, wiggles, toggleWiggles } = usePrefs();
+  const [q, setQ] = useState("");
+
+  // each time it opens it starts empty
+  useEffect(() => {
+    if (open) setQ("");
+  }, [open]);
 
   const go = (run: () => void) => {
     setOpen(false);
@@ -29,14 +76,169 @@ export function Palette() {
     window.setTimeout(run, 40);
   };
 
-  const commands = useMemo(
-    () =>
-      COMMANDS.map((c) => ({
-        c,
-        value: `${c.name} ${c.aliases?.join(" ") ?? ""} ${c.summary} ${MODULE_BY_ID[c.module]?.name ?? ""} ${MODULE_BY_ID[c.module]?.plain ?? ""}`,
-      })),
-    [],
-  );
+  const entries = useMemo<Entry[]>(() => {
+    const out: Entry[] = [];
+    for (const n of NAV) {
+      out.push({
+        id: `page-${n.id}`,
+        group: "go to",
+        names: [n.label],
+        extra: "page",
+        node: (
+          <>
+            <n.icon size={22} weight="bold" />
+            {n.label}
+          </>
+        ),
+        run: () => nav(n.to),
+      });
+    }
+    for (const s of HOME_SECTIONS.slice(1)) {
+      out.push({
+        id: `section-${s.id}`,
+        group: "go to",
+        names: [s.label],
+        extra: "section front page",
+        node: (
+          <>
+            <span className="grid size-[22px] place-items-center text-[1rem] font-bold">#</span>
+            {s.label}
+            <span className="ml-auto text-[0.8rem] font-bold opacity-60">front page</span>
+          </>
+        ),
+        run: () => (pathname === "/" ? jumpTo(s.id) : nav(`/#${s.id}`)),
+      });
+    }
+    for (const m of MORE) {
+      out.push({
+        id: `more-${m.to}`,
+        group: "go to",
+        names: [m.label],
+        extra: "page",
+        node: (
+          <>
+            <m.icon size={22} weight="bold" />
+            {m.label}
+          </>
+        ),
+        run: () => nav(m.to),
+      });
+    }
+    for (const p of ["terms", "privacy"] as const) {
+      out.push({
+        id: `legal-${p}`,
+        group: "go to",
+        names: [p],
+        extra: "legal small print",
+        node: (
+          <>
+            <span className="grid size-[22px] place-items-center text-[1rem] font-bold">/</span>
+            {p}
+          </>
+        ),
+        run: () => nav(`/${p}`),
+      });
+    }
+
+    out.push({
+      id: "do-theme",
+      group: "do",
+      names: [theme === "night" ? "switch to day mode" : "switch to night mode"],
+      extra: "theme night day dark light",
+      node: (
+        <>
+          {theme === "night" ? <SunIcon size={22} weight="bold" /> : <MoonIcon size={22} weight="bold" />}
+          {theme === "night" ? "switch to day mode" : "switch to night mode"}
+        </>
+      ),
+      run: toggleTheme,
+    });
+    out.push({
+      id: "do-wiggles",
+      group: "do",
+      names: [wiggles ? "calm everything down" : "bring the wiggles back"],
+      extra: "wiggles calm motion animation",
+      node: (
+        <>
+          <SparkleIcon size={22} weight="bold" />
+          {wiggles ? "calm everything down" : "bring the wiggles back"}
+        </>
+      ),
+      run: toggleWiggles,
+    });
+
+    for (const d of DOC_META) {
+      out.push({
+        id: `guide-${d.slug}`,
+        group: "guides",
+        names: [d.title],
+        extra: `guide docs ${d.summary}`,
+        node: (
+          <>
+            <d.icon size={22} weight="bold" />
+            <span className="min-w-0 flex-1 truncate">{d.title}</span>
+            <span className="hidden shrink-0 text-[0.8rem] font-bold opacity-60 sm:inline">{d.group}</span>
+          </>
+        ),
+        run: () => nav(`/docs/${d.slug}`),
+      });
+    }
+
+    for (const m of MODULES) {
+      const Ico = MODULE_ICON[m.id];
+      out.push({
+        id: `toy-${m.id}`,
+        group: "toys",
+        names: [m.name, m.plain],
+        extra: `toy module ${m.blurb}`,
+        node: (
+          <>
+            <Ico size={22} weight="bold" />
+            {m.name}
+            <span className="ml-auto text-[0.8rem] font-bold opacity-60">{m.plain}</span>
+          </>
+        ),
+        run: () => nav(`/commands?module=${m.id}`),
+      });
+    }
+
+    for (const c of COMMANDS) {
+      const mod = MODULES.find((m) => m.id === c.module);
+      out.push({
+        id: `cmd-${c.name}`,
+        group: "commands",
+        names: [c.name, ...(c.aliases ?? [])],
+        extra: `${c.summary} ${mod?.name ?? ""} ${mod?.plain ?? ""}`,
+        tall: true,
+        node: (
+          <>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-mono text-[0.92rem] font-medium">{usage(c, prefix)}</span>
+              <span className="block truncate text-[0.84rem] font-semibold opacity-70">{c.summary}</span>
+            </span>
+            {c.premium && <span className="shrink-0 rounded-full border-2 border-line bg-sun px-2 py-0.5 text-[0.72rem] font-bold text-on-accent">pup+</span>}
+          </>
+        ),
+        run: () => nav(`/commands?c=${encodeURIComponent(c.name)}`),
+      });
+    }
+    return out;
+  }, [nav, pathname, prefix, theme, toggleTheme, wiggles, toggleWiggles]);
+
+  // what to show: everything in its usual order while nothing is typed, otherwise only what fits,
+  // best group first and best entry first inside it
+  const groups = useMemo(() => {
+    const query = q.trim().toLowerCase();
+    const scored = entries.map((e, i) => ({ e, i, s: query ? fit(e.names, e.extra, query) : 1 }));
+    const kept = scored.filter((x) => x.s > 0);
+    return ORDER.map((id) => {
+      const items = kept.filter((x) => x.e.group === id);
+      if (query) items.sort((a, b) => b.s - a.s || a.i - b.i);
+      return { id, items: items.map((x) => x.e), top: items.reduce((m, x) => Math.max(m, x.s), 0) };
+    })
+      .filter((g) => g.items.length > 0)
+      .sort((a, b) => (query ? b.top - a.top : 0) || ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+  }, [entries, q]);
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
@@ -50,82 +252,31 @@ export function Palette() {
           <VisuallyHidden.Root>
             <Dialog.Title>search pup</Dialog.Title>
           </VisuallyHidden.Root>
-          <Command label="search pup" loop className="flex max-h-[min(78vh,34rem)] flex-col">
+          <Command label="search pup" loop shouldFilter={false} className="flex max-h-[min(78vh,34rem)] flex-col">
             <div className="flex items-center gap-3 border-b-[3px] border-line bg-paper-2 px-4">
               <MagnifyingGlassIcon size={22} weight="bold" className="shrink-0" />
               <Command.Input
                 autoFocus
-                placeholder="search commands, pages and tricks"
+                value={q}
+                onValueChange={setQ}
+                placeholder="search commands, guides and pages"
                 className="h-16 min-w-0 flex-1 border-0 bg-transparent text-[1.08rem] font-bold text-ink outline-none placeholder:text-ink-soft"
               />
               <span className="kbd hidden shrink-0 sm:inline-block">esc</span>
             </div>
 
             <Command.List className="min-h-0 flex-1 overflow-y-auto p-2.5">
-              <Command.Empty className="px-4 py-10 text-center text-[1rem] font-bold text-ink-soft">nothing fetched. try another word.</Command.Empty>
+              {groups.length === 0 && <Command.Empty className="px-4 py-10 text-center text-[1rem] font-bold text-ink-soft">nothing fetched. try another word.</Command.Empty>}
 
-              <Command.Group heading="go to" className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:text-[0.82rem] [&_[cmdk-group-heading]]:text-ink-soft">
-                {NAV.map((n) => (
-                  <Command.Item key={n.id} value={`page ${n.label}`} className={ITEM} onSelect={() => go(() => nav(n.to))}>
-                    <n.icon size={22} weight="bold" />
-                    {n.label}
-                  </Command.Item>
-                ))}
-                {HOME_SECTIONS.slice(1).map((s) => (
-                  <Command.Item
-                    key={s.id}
-                    value={`section ${s.label} front page`}
-                    className={ITEM}
-                    onSelect={() => go(() => (pathname === "/" ? jumpTo(s.id) : nav(`/#${s.id}`)))}
-                  >
-                    <span className="grid size-[22px] place-items-center text-[1rem] font-bold">#</span>
-                    {s.label}
-                    <span className="ml-auto text-[0.8rem] font-bold opacity-60">front page</span>
-                  </Command.Item>
-                ))}
-                {(["terms", "privacy"] as const).map((p) => (
-                  <Command.Item key={p} value={`legal ${p}`} className={ITEM} onSelect={() => go(() => nav(`/${p}`))}>
-                    <span className="grid size-[22px] place-items-center text-[1rem] font-bold">/</span>
-                    {p}
-                  </Command.Item>
-                ))}
-              </Command.Group>
-
-              <Command.Group heading="do" className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:text-[0.82rem] [&_[cmdk-group-heading]]:text-ink-soft">
-                <Command.Item value="switch theme night day dark light" className={ITEM} onSelect={() => go(toggleTheme)}>
-                  {theme === "night" ? <SunIcon size={22} weight="bold" /> : <MoonIcon size={22} weight="bold" />}
-                  {theme === "night" ? "switch to day mode" : "switch to night mode"}
-                </Command.Item>
-                <Command.Item value="wiggles calm motion animation" className={ITEM} onSelect={() => go(toggleWiggles)}>
-                  <SparkleIcon size={22} weight="bold" />
-                  {wiggles ? "calm everything down" : "bring the wiggles back"}
-                </Command.Item>
-              </Command.Group>
-
-              <Command.Group heading="toys" className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:text-[0.82rem] [&_[cmdk-group-heading]]:text-ink-soft">
-                {MODULES.map((m) => {
-                  const Ico = MODULE_ICON[m.id];
-                  return (
-                    <Command.Item key={m.id} value={`toy module ${m.name} ${m.plain}`} className={ITEM} onSelect={() => go(() => nav(`/commands?module=${m.id}`))}>
-                      <Ico size={22} weight="bold" />
-                      {m.name}
-                      <span className="ml-auto text-[0.8rem] font-bold opacity-60">{m.plain}</span>
+              {groups.map((g) => (
+                <Command.Group key={g.id} heading={g.id} className={GROUP_HEAD}>
+                  {g.items.map((e) => (
+                    <Command.Item key={e.id} value={e.id} className={cn(ITEM, e.tall && "min-h-[3.25rem]")} onSelect={() => go(e.run)}>
+                      {e.node}
                     </Command.Item>
-                  );
-                })}
-              </Command.Group>
-
-              <Command.Group heading="commands" className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:text-[0.82rem] [&_[cmdk-group-heading]]:text-ink-soft">
-                {commands.map(({ c, value }) => (
-                  <Command.Item key={c.name} value={value} className={cn(ITEM, "min-h-[3.25rem]")} onSelect={() => go(() => nav(`/commands?c=${encodeURIComponent(c.name)}`))}>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-mono text-[0.92rem] font-medium">{usage(c, prefix)}</span>
-                      <span className="block truncate text-[0.84rem] font-semibold opacity-70">{c.summary}</span>
-                    </span>
-                    {c.premium && <span className="shrink-0 rounded-full border-2 border-line bg-sun px-2 py-0.5 text-[0.72rem] font-bold text-on-accent">pup+</span>}
-                  </Command.Item>
-                ))}
-              </Command.Group>
+                  ))}
+                </Command.Group>
+              ))}
             </Command.List>
 
             <div className="flex items-center gap-4 border-t-[3px] border-line bg-paper-2 px-4 py-2.5 text-[0.82rem] font-bold text-ink-soft">

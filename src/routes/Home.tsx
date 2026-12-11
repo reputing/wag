@@ -1,3 +1,4 @@
+import { ControlRoom } from "@/components/home/ControlRoom";
 import { Faq } from "@/components/home/Faq";
 import { Hero } from "@/components/home/Hero";
 import { Playground } from "@/components/home/Playground";
@@ -14,6 +15,7 @@ export default function Home() {
       <Playground />
       <ToyBox />
       <Walkies />
+      <ControlRoom />
       <Treats />
       <Faq />
     </>

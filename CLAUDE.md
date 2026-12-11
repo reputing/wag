@@ -50,12 +50,28 @@ before you say it is done. Batch the checks at the end of a piece of work instea
 15. The hero is `100svh` minus a strip, and its wordmark is capped by window height (`min(26vw, 34svh)`), so it fills the first screen on a 1440p monitor and still fits a 560px window.
 16. `ScrollManager` (in `Layout.tsx`) owns scroll position: new pages start at the top and take focus on `main`, back and forward restore where each entry was left, and the browser's own restoring is switched off. With Lenis on, leaving that to the browser made Back snap to the top and then glide down.
 17. Inputs are at least 16px on a phone or iOS zooms the page in when they take focus. The focus ring is `--ring`, which is the ink colour, not blue.
+18. **The dashboard is an app outside the front page layout** (`src/dash/`, mounted at `dashboard/*` in `App.tsx`). It has
+    its own frame, no rail, no Lenis, and its own `noindex` title. Everything in it runs on **sample data** from
+    `src/dash/sample.ts` and saves to `localStorage`. Say "sample" or "preview" wherever a number is made up, and never
+    present it as real. Pages are described as data in `src/dash/schema.ts`; add a field there, not a new page.
+19. **Calm mode is `useCalm()`** (`src/lib/prefs.tsx`): the system's reduced motion setting or wiggles off. Framer's own
+    `useReducedMotion()` only reads the system setting, so scroll drift, entrances and springs must use `useCalm()`.
+20. **The rail has its own height tiers** (`rail-snug` 800px, `rail-tight` 705px, `rail-squeezed` 636px, registered in
+    `index.css`), because it has eleven rows. `short` and `tiny` still belong to the hero and the dock. Measure that the
+    rail fits (`scrollHeight <= clientHeight`) at heights from 560 to 1400 when a row is added.
+21. **Docs text is split on purpose.** `src/docs/index.ts` is only the list and is safe for the palette and the rail flyout.
+    `content.ts` holds the article text and may only be imported by the lazy docs routes. `Blocks.tsx` draws it.
+22. **Hash links respect `scroll-margin-top`.** `ScrollManager` reads it, so headings use `scroll-mt-*` and a `Link` with a hash.
+23. **Do not put `Reveal` on a `display: contents` element.** It has no box, so `whileInView` never fires and it stays invisible.
+24. **A dock tab for pages that live in the "more" sheet** lights up from the `IN_MORE` pattern in `Dock.tsx`. Add new
+    sheet pages to it, and to `MORE` in `nav.ts` (which feeds the sheet, the footer and the palette).
 
 ## Cloudflare
 
 Workers Static Assets plus one Worker (`worker/index.ts`), configured in `wrangler.jsonc`. The Worker only runs for
 `/api/*`, `/invite` and `/support`. Secrets go in with `wrangler secret put`, never in the repo. The account also
-holds other projects' Workers: deploy only the worker named `pup`, and never touch the rest.
+holds other projects' Workers: deploy only the worker named `wag` (the bot is called pup, but the Worker kept its first name,
+see the comment in `wrangler.jsonc`), and never touch the rest.
 
 ## Where to look
 
@@ -67,3 +83,6 @@ holds other projects' Workers: deploy only the worker named `pup`, and never tou
 | front page sections | `src/components/home/` |
 | page title, canonical, noindex | `src/lib/title.ts` |
 | runtime config from the Worker | `src/lib/config.tsx` |
+| the dashboard (sample data, schema, form kit, shell) | `src/dash/` |
+| guides, their text and search | `src/docs/` |
+| what shipped and what is next | `src/data/changelog.ts` |

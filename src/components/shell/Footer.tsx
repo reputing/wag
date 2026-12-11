@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { Link } from "react-router-dom";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useCalm } from "@/lib/prefs";
 import { PawPrintIcon } from "@phosphor-icons/react";
 import { Wordmark } from "@/components/Wordmark";
 import { useConfig } from "@/lib/config";
@@ -26,14 +27,14 @@ export function Footer() {
 
   // the big name climbs out of the bottom edge as you reach the end of the page
   const ref = useRef<HTMLElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
   const rise = useTransform(scrollYProgress, [0.3, 1], ["46%", "0%"]);
 
   return (
     <footer ref={ref} className="scallop-top grain relative overflow-x-clip bg-grass pt-20" style={{ ["--scallop-fill" as string]: "var(--grass)" }}>
-      <div className="wrap grid gap-10 pb-10 [--w:72rem] md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-        <div>
+      <div className="wrap grid grid-cols-2 gap-x-6 gap-y-10 pb-10 [--w:72rem] md:grid-cols-4 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]">
+        <div className="col-span-2 md:col-span-4 lg:col-span-1">
           <p className="m-0 flex items-center gap-2 font-display text-[1.9rem] leading-none">
             <PawPrintIcon size={28} weight="fill" />
             {site.name}
@@ -47,7 +48,15 @@ export function Footer() {
         <Col title="explore">
           <li><Link to="/" className={link}>front page</Link></li>
           <li><Link to="/commands" className={link}>commands</Link></li>
+          <li><Link to="/dashboard" className={link}>dashboard</Link></li>
           <li><Link to="/premium" className={link}>premium</Link></li>
+          <li><Link to="/tools/embed" className={link}>embed builder</Link></li>
+        </Col>
+
+        <Col title="learn">
+          <li><Link to="/docs" className={link}>docs</Link></li>
+          <li><Link to="/help" className={link}>help</Link></li>
+          <li><Link to="/changelog" className={link}>what’s new</Link></li>
           <li><Link to="/status" className={link}>status</Link></li>
         </Col>
 

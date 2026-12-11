@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useCalm } from "@/lib/prefs";
 import { cn } from "@/lib/utils";
 
 /** the top of every inner page: the title, word by word, then a line under it */
 export function PageHead({ title, children, className }: { title: string; children?: ReactNode; className?: string }) {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   return (
     <header className={cn("wrap pb-12 pt-28 text-center [--w:60rem] lg:pt-20", className)}>
       <h1 className="m-0 text-[clamp(2.7rem,6.6vw,5rem)]">

@@ -77,7 +77,8 @@ function ScrollManager() {
         const el = document.getElementById(id);
         if (el || ++tries > 20) {
           window.clearInterval(t);
-          if (el) scrollToElement(el, 0);
+          // a section can ask to stop short of the top edge with scroll-margin-top, the way css anchors do
+          if (el) scrollToElement(el, -(parseFloat(getComputedStyle(el).scrollMarginTop) || 0));
         }
       }, 60);
       return () => window.clearInterval(t);
@@ -111,6 +112,8 @@ function SoonNote() {
 }
 
 export function Layout() {
+  // the clouds drift behind everything, which is lovely behind a title and not behind a paragraph
+  const reading = useLocation().pathname.startsWith("/docs/");
   return (
     <>
       <a
@@ -119,7 +122,7 @@ export function Layout() {
       >
         skip to the good stuff
       </a>
-      <Sky />
+      <Sky clouds={!reading} />
       <SmoothScroll />
       <Rail />
       <Dock />

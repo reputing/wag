@@ -27,7 +27,7 @@ function useDockScale(mouseY: MotionValue<number>, ref: RefObject<HTMLElement | 
   return useSpring(raw, { mass: 0.1, stiffness: 260, damping: 15 });
 }
 
-const ROW = "rail-row group relative flex h-14 w-full items-center rounded-[22px] pl-[7px] pr-3 text-left no-underline short:h-12 tiny:h-[42px]";
+const ROW = "rail-row group relative flex h-14 w-full items-center rounded-[22px] pl-[7px] pr-3 text-left no-underline rail-snug:h-12 rail-tight:h-[42px] rail-squeezed:h-9";
 const LABEL = "relative z-10 ml-3 min-w-0 flex-1 truncate whitespace-nowrap text-[1.02rem] font-extrabold";
 
 function RowLabel({ open, i, children }: { open: boolean; i: number; children: ReactNode }) {
@@ -50,7 +50,7 @@ function Bubble({ scale, children, tone }: { scale: MotionValue<number>; childre
     <motion.span
       style={{ scale }}
       className={cn(
-        "relative z-10 grid size-11 shrink-0 place-items-center rounded-2xl transition-colors duration-200 tiny:size-9",
+        "relative z-10 grid size-11 shrink-0 place-items-center rounded-2xl transition-colors duration-200 rail-tight:size-9 rail-squeezed:size-8",
         tone === "cherry" ? "border-[3px] border-line bg-cherry text-on-accent shadow-[0_3px_0_var(--line)]" : "group-hover:bg-paper/70",
       )}
     >
@@ -279,7 +279,7 @@ export function Rail() {
         }}
       >
         {/* the logo, ringed by how far down the page you are */}
-        <Link to="/" aria-label="pup, back to the front page" className="relative flex h-[70px] w-full items-center rounded-[22px] no-underline short:h-[62px] tiny:h-[58px]">
+        <Link to="/" aria-label="pup, back to the front page" className="relative flex h-[70px] w-full items-center rounded-[22px] no-underline rail-snug:h-[62px] rail-tight:h-[58px]">
           {/* 58px is the rail's whole inner width, so this sits on the same centre line as the rows below */}
           <span className="relative grid size-[58px] shrink-0 place-items-center">
             <svg className="absolute inset-0 -rotate-90" viewBox="0 0 58 58" aria-hidden>
@@ -309,16 +309,16 @@ export function Rail() {
         <div aria-hidden className="mx-2 my-1.5 border-t-[3px] border-dotted border-line/25" />
 
         <ul className="m-0 flex list-none flex-col gap-1 p-0">
-          <ActionRow {...row(4)} icon={MagnifyingGlassIcon} label="search" hint={isMac() ? "⌘K" : "ctrl K"} onClick={() => openPalette(true)} />
-          <ActionRow {...row(5)} icon={SparkleIcon} label={wiggles ? "wiggles on" : "calm mode"} onClick={toggleWiggles} pressed={wiggles} fill={wiggles} />
-          <ActionRow {...row(6)} icon={theme === "night" ? SunIcon : MoonIcon} label={theme === "night" ? "day mode" : "night mode"} onClick={toggleTheme} />
-          <ActionRow {...row(7)} icon={SidebarSimpleIcon} label={pinned ? "let it tuck" : "pin open"} onClick={togglePin} pressed={pinned} />
+          <ActionRow {...row(NAV.length)} icon={MagnifyingGlassIcon} label="search" hint={isMac() ? "⌘K" : "ctrl K"} onClick={() => openPalette(true)} />
+          <ActionRow {...row(NAV.length + 1)} icon={SparkleIcon} label={wiggles ? "wiggles on" : "calm mode"} onClick={toggleWiggles} pressed={wiggles} fill={wiggles} />
+          <ActionRow {...row(NAV.length + 2)} icon={theme === "night" ? SunIcon : MoonIcon} label={theme === "night" ? "day mode" : "night mode"} onClick={toggleTheme} />
+          <ActionRow {...row(NAV.length + 3)} icon={SidebarSimpleIcon} label={pinned ? "let it tuck" : "pin open"} onClick={togglePin} pressed={pinned} />
         </ul>
 
         <div aria-hidden className="mx-2 my-1.5 border-t-[3px] border-dotted border-line/25" />
 
         <ul className="m-0 flex list-none flex-col gap-1 p-0">
-          <CtaRow {...row(8)} />
+          <CtaRow {...row(NAV.length + 4)} />
         </ul>
       </motion.nav>
 

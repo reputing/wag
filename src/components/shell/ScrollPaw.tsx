@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from "framer-motion";
+import { motion, useMotionValueEvent, useScroll, useSpring, useTransform, useVelocity } from "framer-motion";
+import { useCalm } from "@/lib/prefs";
 import { PawPrintIcon } from "@phosphor-icons/react";
 import { useMediaQuery } from "@/lib/hooks";
 import { scrollToY } from "@/lib/scroll";
@@ -10,7 +11,7 @@ import { clamp } from "@/lib/utils";
  *  It sits where you are in the page, the string bows when you scroll fast, and
  *  the paw leans into the speed. Tap it and it takes you back to the top. */
 export function ScrollPaw() {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const small = useMediaQuery("(max-width: 1023px)");
   const { pathname } = useLocation();
   const { scrollY, scrollYProgress } = useScroll();

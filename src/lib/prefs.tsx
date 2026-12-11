@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { MotionConfig } from "framer-motion";
+import { MotionConfig, useReducedMotion } from "framer-motion";
 import { store } from "@/lib/storage";
 
 type Theme = "day" | "night";
@@ -62,4 +62,12 @@ export function usePrefs(): Prefs {
   const v = useContext(Ctx);
   if (!v) throw new Error("usePrefs must be used inside PrefsProvider");
   return v;
+}
+
+/** true when things should hold still: the system asks for less motion, or the visitor turned wiggles off.
+ *  Anything that drifts, springs or follows the scroll checks this, not just the system setting. */
+export function useCalm(): boolean {
+  const reduce = useReducedMotion();
+  const { wiggles } = usePrefs();
+  return Boolean(reduce) || !wiggles;
 }

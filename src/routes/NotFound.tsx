@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useCalm } from "@/lib/prefs";
 import { useLocation } from "react-router-dom";
 import { Mascot } from "@/components/Mascot";
 import { ButtonLink } from "@/components/ui/Button";
@@ -10,7 +11,7 @@ const OUTLINE = inkRing();
 export default function NotFound() {
   useTitle("not found", { noindex: true });
   const { pathname } = useLocation();
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
 
   return (
     <section className="wrap flex min-h-[78dvh] flex-col items-center justify-center pb-24 pt-28 text-center [--w:50rem]">

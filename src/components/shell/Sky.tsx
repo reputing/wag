@@ -30,7 +30,7 @@ function useStars(n: number) {
 }
 
 /** the sky behind every page: a gradient, comic halftone, drifting clouds, and stars at night */
-export function Sky() {
+export function Sky({ clouds = true }: { clouds?: boolean } = {}) {
   const { scrollY } = useScroll();
   const far = useTransform(scrollY, [0, 1600], [0, -170]);
   const near = useTransform(scrollY, [0, 1600], [0, -380]);
@@ -55,20 +55,24 @@ export function Sky() {
         ))}
       </div>
 
-      <motion.div style={{ y: far }} className="absolute inset-0">
-        {/* on a phone the headline spans the whole width, so the cloud is small and sits above it instead of behind it */}
-        <div className="absolute left-[4%] top-[1.5%] w-32 animate-drift opacity-90 [animation-duration:120s] sm:top-[9%] sm:w-64">
-          <Cloud />
-        </div>
-        <div className="absolute right-[3%] top-[56%] hidden w-44 animate-drift opacity-90 [animation-direction:alternate-reverse] [animation-duration:150s] sm:block sm:w-60">
-          <Cloud />
-        </div>
-      </motion.div>
-      <motion.div style={{ y: near }} className="absolute inset-0">
-        <div className="absolute left-[72%] top-[4%] hidden w-56 animate-drift opacity-95 [animation-duration:100s] md:block lg:w-72">
-          <Cloud />
-        </div>
-      </motion.div>
+      {clouds && (
+        <>
+          <motion.div style={{ y: far }} className="absolute inset-0">
+            {/* on a phone the headline spans the whole width, so the cloud is small and sits above it instead of behind it */}
+            <div className="absolute left-[4%] top-[1.5%] w-32 animate-drift opacity-90 [animation-duration:120s] sm:top-[9%] sm:w-64">
+              <Cloud />
+            </div>
+            <div className="absolute right-[3%] top-[56%] hidden w-44 animate-drift opacity-90 [animation-direction:alternate-reverse] [animation-duration:150s] sm:block sm:w-60">
+              <Cloud />
+            </div>
+          </motion.div>
+          <motion.div style={{ y: near }} className="absolute inset-0">
+            <div className="absolute left-[72%] top-[4%] hidden w-56 animate-drift opacity-95 [animation-duration:100s] md:block lg:w-72">
+              <Cloud />
+            </div>
+          </motion.div>
+        </>
+      )}
     </div>
   );
 }

@@ -1,7 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://wag.moe/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://wag.moe/</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://wag.moe/commands</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://wag.moe/docs</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://wag.moe/docs/getting-started</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://wag.moe/docs/permissions</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://wag.moe/docs/moderation</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://wag.moe/docs/security</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://wag.moe/docs/logging</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://wag.moe/docs/welcomes</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://wag.moe/docs/roles</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://wag.moe/docs/tickets</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://wag.moe/docs/levels</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://wag.moe/docs/variables</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://wag.moe/docs/premium</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://wag.moe/docs/troubleshooting</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://wag.moe/tools/embed</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://wag.moe/help</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://wag.moe/changelog</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://wag.moe/premium</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://wag.moe/status</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://wag.moe/terms</loc><lastmod>2026-12-10</lastmod></url>
