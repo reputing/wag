@@ -51,9 +51,9 @@ export default function Toys() {
                 >
                   <div className="flex items-start gap-3.5">
                     <Glyph icon={MODULE_ICON[m.id]} tint={m.tint} size={52} weight="fill" tilt={i % 2 ? 3 : -3} />
-                    <div className="min-w-0 flex-1 pt-0.5">
+                    {/* the name is plain words now and the line under it says the rest, so there is no second label to repeat it */}
+                    <div className="min-w-0 flex-1 self-center">
                       <h2 className="m-0 break-words text-[1.3rem] leading-tight">{m.name}</h2>
-                      <p className="m-0 text-[0.88rem] font-bold text-ink-soft">{m.plain}</p>
                     </div>
                     <Switch checked={enabled} onCheckedChange={(v) => d.setEnabled(g.id, m.id, v)} aria-label={`${m.name} is ${enabled ? "on" : "off"}`} />
                   </div>

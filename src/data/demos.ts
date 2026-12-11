@@ -274,7 +274,7 @@ const DEMOS: Record<string, Demo> = {
   np: () => ({
     embed: {
       tone: "lilac",
-      title: "now spinning",
+      title: "now playing",
       description: "**paper moons** by *hush little satellite*",
       fields: [
         { name: "plays", value: "42", inline: true },

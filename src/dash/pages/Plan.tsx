@@ -31,7 +31,7 @@ export function FaceTile({ id, size = 42 }: { id: string; size?: number }) {
 const ROWS: readonly (readonly [string, string, string])[] = [
   ["every toy and every command", "yes", "yes"],
   ["servers pup works in", "unlimited", "unlimited"],
-  ["accounts followed in fetch alerts", "5", "50"],
+  ["accounts followed in social feeds", "5", "50"],
   ["autoresponders and custom commands", "10 each", "50 each"],
   ["scheduled messages", "none", "25"],
   ["your own bot name and face", "no", "yes"],
@@ -126,11 +126,11 @@ export default function Plan() {
         <p className="m-0 text-center text-[0.95rem] font-bold text-ink-soft">
           rank card backgrounds live in{" "}
           <Link to={toyPath(g.id, "levels")} className="font-extrabold text-ink underline decoration-[2.5px] underline-offset-4">
-            treat jar
+            levels
           </Link>
           , and scheduled messages in{" "}
           <Link to={toyPath(g.id, "tricks")} className="font-extrabold text-ink underline decoration-[2.5px] underline-offset-4">
-            tricks
+            custom commands
           </Link>
           .
         </p>

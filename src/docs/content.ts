@@ -37,11 +37,11 @@ export const DOC_BODY: Readonly<Record<string, readonly Block[]>> = {
     h("your first five minutes"),
     list(
       "open the dashboard and pick your server.",
-      "choose a mod log channel in guard dog.",
-      "turn on anti nuke and anti raid in watchdog.",
-      "pick where scent trail writes its logs.",
-      "write a welcome message in welcome mat.",
-      "hand out a starter role in name tags.",
+      "choose a mod log channel in moderation.",
+      "turn on anti nuke and anti raid in security.",
+      "pick where each kind of log goes in logging.",
+      "write a welcome message in welcomes.",
+      "hand out a starter role in roles.",
     ),
     p("the overview page keeps a checklist of exactly these steps and ticks each one off as you set it."),
     h("text commands and slash commands"),
@@ -58,15 +58,15 @@ export const DOC_BODY: Readonly<Record<string, readonly Block[]>> = {
       t: "table",
       head: ["permission", "what pup uses it for", "toys that need it"],
       rows: [
-        ["ban members", "ban, unban, and anti nuke's last resort", "guard dog, watchdog"],
-        ["kick members", "kick, and the warning ladder", "guard dog, watchdog"],
-        ["moderate members", "timeouts and quarantine", "guard dog, watchdog"],
-        ["manage roles", "starter roles, role menus, level rewards", "name tags, treat jar, welcome mat"],
-        ["manage channels", "lock, slowmode, tickets, join to create channels", "guard dog, dog door, voice park"],
-        ["manage messages", "purge, chat filters, snipe", "guard dog, watchdog, scent trail"],
-        ["view audit log", "who did it, in logs and in anti nuke", "scent trail, watchdog"],
-        ["manage webhooks", "feed alerts and some logs", "fetch alerts, scent trail"],
-        ["manage nicknames", "the nick command", "guard dog"],
+        ["ban members", "ban, unban, and anti nuke's last resort", "moderation, security"],
+        ["kick members", "kick, and the warning ladder", "moderation, security"],
+        ["moderate members", "timeouts and quarantine", "moderation, security"],
+        ["manage roles", "starter roles, role menus, level rewards", "roles, levels, welcomes"],
+        ["manage channels", "lock, slowmode, tickets, join to create channels", "moderation, tickets, voice channels"],
+        ["manage messages", "purge, chat filters, snipe", "moderation, security, logging"],
+        ["view audit log", "who did it, in logs and in anti nuke", "logging, security"],
+        ["manage webhooks", "feed alerts and some logs", "social feeds, logging"],
+        ["manage nicknames", "the nick command", "moderation"],
       ],
     },
     h("the order of roles matters"),
@@ -78,7 +78,7 @@ export const DOC_BODY: Readonly<Record<string, readonly Block[]>> = {
   ],
 
   moderation: [
-    p("guard dog is the moderation toy. it does the everyday jobs, keeps a case for every action, and can punish automatically when warnings pile up."),
+    p("moderation covers the everyday jobs, keeps a case for every action, and can punish automatically when warnings pile up."),
     h("the everyday commands"),
     cmds("ban", "kick", "timeout", "warn", "purge", "slowmode", "lock"),
     p("each one takes a reason, and pup shows the reason to the member in a private message if tell people why is on."),
@@ -93,7 +93,7 @@ export const DOC_BODY: Readonly<Record<string, readonly Block[]>> = {
         ["7", "ban", "not needed"],
       ],
     },
-    p("that is the starting ladder. change it in guard dog under warnings. warnings fade after a number of days you pick, or never if you set it to zero."),
+    p("that is the starting ladder. change it in moderation under warnings. warnings fade after a number of days you pick, or never if you set it to zero."),
     h("the paper trail"),
     p("every action becomes a case with a number, the member, the moderator, the reason and the time. pup posts each case in the mod log channel, and anyone who can moderate can look cases up."),
     cmds("case", "modlogs", "note", "warnings"),
@@ -103,7 +103,7 @@ export const DOC_BODY: Readonly<Record<string, readonly Block[]>> = {
   ],
 
   security: [
-    p("watchdog is the security toy. it watches for the things that go wrong fast: a mass ban, a wave of new accounts, a flood of invites."),
+    p("security watches for the things that go wrong fast: a mass ban, a wave of new accounts, a flood of invites."),
     h("anti nuke"),
     p("anti nuke counts dangerous actions. by default, three bans, three deleted channels or three deleted roles inside ten seconds counts as a nuke. when that happens pup takes the person's roles away, kicks them or bans them, whichever you chose, and tells staff in the channel you picked."),
     list("trusted roles are never counted, so give it only to people you would hand the server keys to.", "the thresholds are per ten seconds, so normal cleanups do not trigger it.", "pup needs its role above the roles it may have to remove."),
@@ -120,7 +120,7 @@ export const DOC_BODY: Readonly<Record<string, readonly Block[]>> = {
   ],
 
   logging: [
-    p("scent trail writes down what happens in your server. every kind of event can go to its own channel, or be switched off."),
+    p("logging writes down what happens in your server. every kind of event can go to its own channel, or be switched off."),
     h("one channel for each kind of event"),
     p("giving each kind its own channel keeps logs readable. a sensible start:"),
     {
@@ -139,12 +139,12 @@ export const DOC_BODY: Readonly<Record<string, readonly Block[]>> = {
     p("tell pup which channels not to log, like a private staff chat, and whether to ignore bots. with pup+, deleted pictures are kept for a week so mods can still see what was posted."),
     cmds("logs ignore"),
     h("snipe"),
-    p("snipe shows the last deleted message in a channel, for staff. members can only use it if you switch that on in sniffer, and it is off by default because people expect deleted things to stay gone."),
+    p("snipe shows the last deleted message in a channel, for staff. members can only use it if you switch that on in utility, and it is off by default because people expect deleted things to stay gone."),
     cmds("snipe", "editsnipe"),
   ],
 
   welcomes: [
-    p("welcome mat greets new members the way you would at the door: a message, a role and a first thing to read."),
+    p("welcomes greets new members the way you would at the door: a message, a role and a first thing to read."),
     h("write the greeting"),
     p("pick a channel and write the message. you can add an embed, a coloured strip and a button, and the dashboard shows exactly how it will look as you type."),
     p("use variables to make it personal. `{user}` mentions the new member, `{server}` is the server's name and `{count}` is which member they are."),
@@ -157,11 +157,11 @@ export const DOC_BODY: Readonly<Record<string, readonly Block[]>> = {
     p("if you turn on the rules gate, new members only see the welcome channel until they press the button under your rules. it keeps raiders out of the rest of the server."),
     cmds("verify setup"),
     h("starter roles"),
-    p("handing out a role on arrival is part of name tags, so you can give roles to people and bots separately, with a delay if you like."),
+    p("handing out a role on arrival is part of roles, so you can give roles to people and bots separately, with a delay if you like."),
   ],
 
   roles: [
-    p("name tags is about roles: the ones people get when they arrive, the ones they pick for themselves, and the ones that wear off."),
+    p("roles covers the ones people get when they arrive, the ones they pick for themselves, and the ones that wear off."),
     h("starter roles"),
     p("choose roles for every new member and roles for every new bot. a delay of a few minutes can give your own anti raid time to catch a bad account first."),
     cmds("autorole add", "autorole remove", "autorole bots"),
@@ -177,7 +177,7 @@ export const DOC_BODY: Readonly<Record<string, readonly Block[]>> = {
   ],
 
   tickets: [
-    p("dog door gives members one obvious way to ask for help. they press a button, pup opens a private channel for them and your staff, and keeps a transcript when it is done."),
+    p("tickets give members one obvious way to ask for help. they press a button, pup opens a private channel for them and your staff, and keeps a transcript when it is done."),
     h("set up the panel"),
     p("the panel is the message with the button. pick a channel, write the title and text, and choose the kinds of ticket people can open, like question, bug report and other."),
     cmds("ticket setup", "ticket panel"),
@@ -191,7 +191,7 @@ export const DOC_BODY: Readonly<Record<string, readonly Block[]>> = {
   ],
 
   levels: [
-    p("treat jar gives members xp for chatting and being around, levels them up, and can hand out roles as rewards."),
+    p("levels give members xp for chatting and being around, move them up as they earn it, and can hand out roles as rewards."),
     h("earning xp"),
     p("members earn a set amount of xp for a message, but only once per wait time, so spamming does not level anyone faster. time spent in voice can earn xp too. you can exclude channels, like a bot commands channel, and roles, like muted."),
     h("level ups"),
@@ -221,7 +221,7 @@ export const DOC_BODY: Readonly<Record<string, readonly Block[]>> = {
         ["`{count}`", "which member they are, like 1,285th", "welcomes"],
         ["`{level}`", "the level they reached", "level ups"],
         ["`{xp}`", "their total xp", "level ups"],
-        ["`{streamer}`, `{title}`, `{url}`", "who went live, what they are doing, the link", "fetch alerts"],
+        ["`{streamer}`, `{title}`, `{url}`", "who went live, what they are doing, the link", "social feeds"],
       ],
     },
     p("in the dashboard you do not have to remember these. a row of variable buttons sits under every message editor, and a press drops one in where your cursor is."),
@@ -253,10 +253,10 @@ export const DOC_BODY: Readonly<Record<string, readonly Block[]>> = {
     h("pup cannot change someone's roles or punish them"),
     p("discord only lets a role manage roles below it. drag pup's role above the roles it should manage, and remember pup can never act on someone whose highest role is above its own."),
     h("the welcome message does not send"),
-    list("welcome mat has to be switched on, and greet new members too.", "a channel must be picked, and pup must be able to send messages there.", "run the welcome test to see what happens."),
+    list("welcomes has to be switched on, and greet new members too.", "a channel must be picked, and pup must be able to send messages there.", "run the welcome test to see what happens."),
     cmds("welcome test"),
     h("levels are not counting"),
-    list("treat jar has to be switched on.", "the channel might be excluded from xp.", "xp is given once per wait time, so a burst of messages counts as one."),
+    list("levels has to be switched on.", "the channel might be excluded from xp.", "xp is given once per wait time, so a burst of messages counts as one."),
     h("still stuck"),
     p("the help page lists every way to reach a person, and the support server will be there at launch."),
   ],

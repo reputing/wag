@@ -46,17 +46,17 @@ export default function Leaderboard() {
         icon={TrophyIcon}
         tint="butter"
         title="leaderboard"
-        sub="who talks the most. xp comes from messages and time in voice, and the settings live in treat jar."
+        sub="who talks the most. xp comes from messages and time in voice, and the settings live in levels."
         right={
           <Link to={toyPath(g.id, "levels")} className="btn btn-sm">
-            treat jar settings
+            levels settings
           </Link>
         }
       />
 
       {!toy.enabled && (
         <Callout tone="peach" className="mb-5">
-          <span className="font-extrabold">treat jar is switched off,</span> so nobody earns xp right now. these are sample ranks.{" "}
+          <span className="font-extrabold">levels is switched off,</span> so nobody earns xp right now. these are sample ranks.{" "}
           <button type="button" onClick={() => toy.setEnabled(true)} className="cursor-pointer border-0 bg-transparent p-0 font-extrabold text-ink underline decoration-[2.5px] underline-offset-4">
             switch it on
           </button>
@@ -107,7 +107,7 @@ export default function Leaderboard() {
               <p className="m-0 mt-3 text-[0.88rem] font-medium text-ink-soft">
                 change the colour in{" "}
                 <Link to={toyPath(g.id, "levels")} className="font-extrabold text-ink underline decoration-[2.5px] underline-offset-4">
-                  treat jar
+                  levels
                 </Link>
                 .
               </p>

@@ -102,7 +102,7 @@ export default function Docs() {
             ) : (
               <div className="sticker mx-auto max-w-xl p-7 text-center">
                 <p className="m-0 font-display text-[1.6rem]">no guide has “{q.trim()}” in it.</p>
-                <p className="mx-auto mt-2 max-w-md text-ink-soft">try one word, or a toy name like guard dog. the commands page searches every command by name too.</p>
+                <p className="mx-auto mt-2 max-w-md text-ink-soft">try one word, or a topic like tickets or roles. the commands page searches every command by name too.</p>
                 <div className="mt-5 flex flex-wrap justify-center gap-3">
                   <ButtonLink to="/commands" tone="cherry" size="sm">
                     search commands

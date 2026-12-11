@@ -205,7 +205,7 @@ function Sidebar({ g }: { g: SampleGuild }) {
           <Chip tone="sun" className="ml-auto">dashboard</Chip>
         </div>
         <ServerSwitcher g={g} />
-        <nav aria-label="dashboard" className="mt-4 min-h-0 flex-1 overflow-y-auto pr-1">
+        <nav aria-label="dashboard" className="scrollbar-none mt-4 min-h-0 flex-1 overflow-y-auto">
           <LayoutGroup id="dash-side">
             <SideGroup title="look after">
               {LOOK_AFTER.map((p) => (

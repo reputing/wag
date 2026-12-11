@@ -262,7 +262,7 @@ export function Walkies() {
                     }}
                     aria-hidden
                     className={cn(
-                      "relative z-10 grid size-[3.75rem] place-items-center rounded-full border-[3px] border-line font-display text-[1.7rem] shadow-[0_4px_0_var(--line)] transition-[background-color,scale] duration-300 ease-boing max-lg:row-span-2 max-lg:self-start lg:col-start-2 lg:row-start-1 lg:justify-self-center",
+                      "relative z-10 grid size-[3.75rem] place-items-center rounded-full border-[3px] border-line font-display text-[1.7rem] shadow-[0_4px_0_var(--line)] transition-[background-color,scale] duration-300 ease-boing min-[421px]:max-lg:row-span-2 max-lg:self-start lg:col-start-2 lg:row-start-1 lg:justify-self-center",
                       here ? "scale-110 bg-cherry text-on-accent" : "bg-paper text-ink",
                     )}
                   >
@@ -276,7 +276,7 @@ export function Walkies() {
 
                   <Reveal
                     delay={0.08}
-                    className={cn("flex max-lg:col-start-2 max-lg:row-start-2", left ? "lg:col-start-3 lg:row-start-1 lg:justify-start" : "lg:col-start-1 lg:row-start-1 lg:justify-end")}
+                    className={cn("flex min-[421px]:max-lg:col-start-2 max-lg:row-start-2 max-[420px]:col-[1/-1]", left ? "lg:col-start-3 lg:row-start-1 lg:justify-start" : "lg:col-start-1 lg:row-start-1 lg:justify-end")}
                   >
                     {s.visual}
                   </Reveal>

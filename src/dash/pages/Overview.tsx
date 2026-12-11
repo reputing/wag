@@ -180,10 +180,7 @@ export default function Overview() {
                   <li key={m.id} className="m-0 flex items-center gap-3 rounded-2xl border-[3px] border-line bg-paper-2 p-2.5 pr-3">
                     <Link to={toyPath(g.id, m.id)} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl text-ink no-underline">
                       <Glyph icon={MODULE_ICON[m.id]} tint={m.tint} size={42} tilt={-3} weight="fill" className="!shadow-[0_2px_0_var(--line)]" />
-                      <span className="min-w-0 leading-tight">
-                        <span className="block truncate text-[1rem] font-extrabold">{m.name}</span>
-                        <span className="block truncate text-[0.82rem] font-bold text-ink-soft">{m.plain}</span>
-                      </span>
+                      <span className="min-w-0 truncate text-[1rem] font-extrabold leading-tight">{m.name}</span>
                     </Link>
                     <Switch checked={enabled} onCheckedChange={(v) => d.setEnabled(g.id, m.id, v)} aria-label={`${m.name} is ${enabled ? "on" : "off"}`} />
                   </li>
