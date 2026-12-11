@@ -7,6 +7,9 @@ type Theme = "day" | "night";
 interface Prefs {
   theme: Theme;
   toggleTheme: () => void;
+  /** true while the look follows the daylight (no manual pick stored) */
+  auto: boolean;
+  followDaylight: () => void;
   /** wiggles: the springs, drifting clouds and bouncy bits. Off is calm mode. */
   wiggles: boolean;
   toggleWiggles: () => void;
@@ -18,8 +21,17 @@ function readTheme(): Theme {
   return typeof document !== "undefined" && document.documentElement.getAttribute("data-theme") === "night" ? "night" : "day";
 }
 
+/** the daylight cycle: day from 7am to 7pm, where the visitor is */
+function sunTheme(): Theme {
+  const h = new Date().getHours();
+  return h >= 7 && h < 19 ? "day" : "night";
+}
+
+const isManual = () => ["day", "night"].includes(store.get("pup:theme") ?? "");
+
 export function PrefsProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(readTheme);
+  const [auto, setAuto] = useState<boolean>(() => !isManual());
   const [wiggles, setWiggles] = useState<boolean>(() => store.get("pup:wiggles") !== "off");
 
   useEffect(() => {
@@ -33,7 +45,23 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     else document.documentElement.setAttribute("data-motion", "off");
   }, [wiggles]);
 
+  // the daylight cycle: re-check the clock every minute while nobody has picked a look
+  useEffect(() => {
+    if (!auto) return;
+    const tick = () => setTheme(sunTheme());
+    tick();
+    const id = window.setInterval(tick, 60_000);
+    return () => window.clearInterval(id);
+  }, [auto]);
+
+  const followDaylight = useCallback(() => {
+    store.remove("pup:theme");
+    setAuto(true);
+    setTheme(sunTheme());
+  }, []);
+
   const toggleTheme = useCallback(() => {
+    setAuto(false);
     setTheme((t) => {
       const next: Theme = t === "day" ? "night" : "day";
       store.set("pup:theme", next);
@@ -48,7 +76,7 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const value = useMemo(() => ({ theme, toggleTheme, wiggles, toggleWiggles }), [theme, toggleTheme, wiggles, toggleWiggles]);
+  const value = useMemo(() => ({ theme, toggleTheme, auto, followDaylight, wiggles, toggleWiggles }), [theme, toggleTheme, auto, followDaylight, wiggles, toggleWiggles]);
 
   return (
     <Ctx.Provider value={value}>

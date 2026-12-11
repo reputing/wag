@@ -14,4 +14,11 @@ export const store = {
       /* a preference that does not stick is not worth an error */
     }
   },
+  remove(key: string): void {
+    try {
+      window.localStorage.removeItem(key);
+    } catch {
+      /* nothing to undo */
+    }
+  },
 };

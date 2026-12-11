@@ -62,7 +62,7 @@ export function Palette() {
   const nav = useNavigate();
   const { pathname } = useLocation();
   const { prefix } = useConfig();
-  const { theme, toggleTheme, wiggles, toggleWiggles } = usePrefs();
+  const { theme, toggleTheme, auto, followDaylight, wiggles, toggleWiggles } = usePrefs();
   const [q, setQ] = useState("");
 
   // each time it opens it starts empty
@@ -153,6 +153,21 @@ export function Palette() {
       ),
       run: toggleTheme,
     });
+    if (!auto) {
+      out.push({
+        id: "do-daylight",
+        group: "do",
+        names: ["follow the daylight"],
+        extra: "theme auto day night cycle sun clock",
+        node: (
+          <>
+            <SunIcon size={22} weight="bold" />
+            follow the daylight
+          </>
+        ),
+        run: followDaylight,
+      });
+    }
     out.push({
       id: "do-wiggles",
       group: "do",
@@ -223,7 +238,7 @@ export function Palette() {
       });
     }
     return out;
-  }, [nav, pathname, prefix, theme, toggleTheme, wiggles, toggleWiggles]);
+  }, [nav, pathname, prefix, theme, toggleTheme, auto, followDaylight, wiggles, toggleWiggles]);
 
   // what to show: everything in its usual order while nothing is typed, otherwise only what fits,
   // best group first and best entry first inside it

@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
-import { MagnifyingGlassIcon, MoonIcon, PawPrintIcon, SidebarSimpleIcon, SparkleIcon, SunIcon, type Icon } from "@phosphor-icons/react";
+import { MagnifyingGlassIcon, PawPrintIcon, type Icon } from "@phosphor-icons/react";
 import { BrandMark } from "@/components/Mascot";
 import { Flyout, FLY_WIDTH } from "@/components/shell/Flyouts";
 import { NAV, isMac, type NavId } from "@/components/shell/nav";
 import { useConfig } from "@/lib/config";
 import { usePalette } from "@/lib/palette";
 import { usePrefs } from "@/lib/prefs";
-import { store } from "@/lib/storage";
 import { useToast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
@@ -185,14 +184,13 @@ function CtaRow({ open, mouseY, dock, index }: RowProps) {
 export function Rail() {
   const { pathname } = useLocation();
   const { setOpen: openPalette } = usePalette();
-  const { theme, toggleTheme, wiggles, toggleWiggles } = usePrefs();
+  const { wiggles } = usePrefs();
   const reduce = useReducedMotion();
   const dock = wiggles && !reduce;
 
   const [hover, setHover] = useState(false);
   const [kbd, setKbd] = useState(false);
-  const [pinned, setPinned] = useState(() => store.get("pup:rail") === "pinned");
-  const open = hover || kbd || pinned;
+  const open = hover || kbd;
   const openRef = useRef(open);
   openRef.current = open;
 
@@ -247,13 +245,6 @@ export function Rail() {
     [],
   );
 
-  const togglePin = () => {
-    setPinned((p) => {
-      store.set("pup:rail", p ? "free" : "pinned");
-      return !p;
-    });
-  };
-
   const row = (index: number): RowProps => ({ mouseY, open, index, dock });
   const flyLeft = (navRef.current?.getBoundingClientRect().right ?? 16 + (open ? W_OPEN : W_SHUT)) - 6;
 
@@ -301,24 +292,23 @@ export function Rail() {
         </Link>
 
         <ul className="m-0 flex list-none flex-col gap-1 p-0">
+          <ActionRow {...row(0)} icon={MagnifyingGlassIcon} label="search" hint={isMac() ? "⌘K" : "ctrl K"} onClick={() => openPalette(true)} />
+        </ul>
+
+        <div aria-hidden className="mx-2 my-1.5 border-t-[3px] border-dotted border-line/25" />
+
+        <ul className="m-0 flex list-none flex-col gap-1 p-0">
           {NAV.map((item, i) => (
-            <NavRow key={item.id} item={item} {...row(i)} onHover={showFly} onLeave={hideFly} />
+            <NavRow key={item.id} item={item} {...row(i + 1)} onHover={showFly} onLeave={hideFly} />
           ))}
         </ul>
 
         <div aria-hidden className="mx-2 my-1.5 border-t-[3px] border-dotted border-line/25" />
 
-        <ul className="m-0 flex list-none flex-col gap-1 p-0">
-          <ActionRow {...row(NAV.length)} icon={MagnifyingGlassIcon} label="search" hint={isMac() ? "⌘K" : "ctrl K"} onClick={() => openPalette(true)} />
-          <ActionRow {...row(NAV.length + 1)} icon={SparkleIcon} label={wiggles ? "wiggles on" : "calm mode"} onClick={toggleWiggles} pressed={wiggles} fill={wiggles} />
-          <ActionRow {...row(NAV.length + 2)} icon={theme === "night" ? SunIcon : MoonIcon} label={theme === "night" ? "day mode" : "night mode"} onClick={toggleTheme} />
-          <ActionRow {...row(NAV.length + 3)} icon={SidebarSimpleIcon} label={pinned ? "let it tuck" : "pin open"} onClick={togglePin} pressed={pinned} />
-        </ul>
-
         <div aria-hidden className="mx-2 my-1.5 border-t-[3px] border-dotted border-line/25" />
 
         <ul className="m-0 flex list-none flex-col gap-1 p-0">
-          <CtaRow {...row(NAV.length + 4)} />
+          <CtaRow {...row(NAV.length + 1)} />
         </ul>
       </motion.nav>
 
