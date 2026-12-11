@@ -65,9 +65,11 @@ function Detail({ cmd, lead }: { cmd: Command; lead: string }) {
         </div>
       )}
 
-      <div className="mt-5 flex items-center gap-2">
-        <code className="min-w-0 flex-1 break-words rounded-2xl border-[3px] border-line bg-paper-2 px-4 py-3 font-mono text-[1.02rem] font-medium">{line}</code>
-        <Button size="sm" onClick={copy} aria-label={`copy ${line}`} className="shrink-0">
+      {/* the usage box and the button always stack, so the button does not hop sideways from one command to the next.
+          A long usage wraps at its spaces, and only a single huge token is allowed to break. */}
+      <div className="mt-5 flex flex-col items-start gap-3">
+        <code className="w-fit max-w-full whitespace-pre-wrap rounded-2xl border-[3px] border-line bg-paper-2 px-4 py-3 font-mono text-[1.02rem] font-medium [overflow-wrap:anywhere]">{line}</code>
+        <Button size="sm" onClick={copy} aria-label={`copy ${line}`}>
           <CopyIcon size={18} weight="bold" />
           copy
         </Button>

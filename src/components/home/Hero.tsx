@@ -60,7 +60,7 @@ function HeroWord({ progress, live }: { progress: MotionValue<number>; live: boo
       role="img"
       aria-label="wag"
       onPointerDown={hop}
-      className="wordmark relative inline-flex pb-[0.36em] text-[clamp(7.5rem,26vw,19rem)]"
+      className="wordmark relative inline-flex pb-[0.36em] text-[clamp(7.5rem,min(26vw,34svh),26rem)]"
       style={{ ["--wm-fill" as string]: "var(--cherry)", WebkitTextStroke: 0, textShadow: OUTLINE }}
     >
       {LETTERS.map((ch, i) => (
@@ -83,7 +83,7 @@ export function Hero() {
   const trailSlow = useTransform(scrollYProgress, [0, 1], [0, 46]);
 
   return (
-    <section ref={section} id="top" aria-labelledby="hero-title" className="relative isolate overflow-x-clip pb-16 pt-28 xl:pt-14">
+    <section ref={section} id="top" aria-labelledby="hero-title" className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col justify-center overflow-x-clip pb-16 pt-28 short:pt-14 xl:pt-14">
       <div className="wrap text-center">
         <h1 id="hero-title" className="m-0 flex flex-col items-center">
           <span className="relative inline-flex">

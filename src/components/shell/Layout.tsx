@@ -1,5 +1,5 @@
-import { Suspense, useEffect } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { Suspense, useEffect, useLayoutEffect, useRef } from "react";
+import { Outlet, useLocation, useNavigationType } from "react-router-dom";
 import { useReducedMotion } from "framer-motion";
 import { Dock } from "@/components/shell/Dock";
 import { Footer } from "@/components/shell/Footer";
@@ -22,26 +22,78 @@ function SmoothScroll() {
   return null;
 }
 
-/** top of the page on a new route, or the section a #link points at */
-function ScrollManager() {
-  const { pathname, hash } = useLocation();
-  useEffect(() => {
-    if (!hash) {
-      scrollToY(0, { immediate: true });
+/** where each history entry was when you left it, so back and forward put you where you were */
+const left = new Map<string, number>();
+
+/** put the page back at y, waiting a moment for a lazy page to grow tall enough to hold it */
+function restore(y: number): () => void {
+  let raf = 0;
+  const t0 = performance.now();
+  const step = () => {
+    const room = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    if (room >= y || performance.now() - t0 > 900) {
+      scrollToY(Math.min(y, room), { immediate: true });
       return;
     }
-    // the page may still be loading its chunk, so look for the section for a moment
-    let tries = 0;
-    const id = hash.slice(1);
-    const t = window.setInterval(() => {
-      const el = document.getElementById(id);
-      if (el || ++tries > 20) {
-        window.clearInterval(t);
-        if (el) scrollToElement(el, 0);
-      }
-    }, 60);
-    return () => window.clearInterval(t);
-  }, [pathname, hash]);
+    raf = requestAnimationFrame(step);
+  };
+  step();
+  return () => cancelAnimationFrame(raf);
+}
+
+/**
+ * A new page starts at the top, back and forward land where you left off, and a #link goes to its section.
+ * The router does none of this by itself, and the browser's own restoring fights smooth scroll: with Lenis on,
+ * going back used to snap to the top and then glide down to the old spot.
+ */
+function ScrollManager() {
+  const { pathname, search, hash, key } = useLocation();
+  const type = useNavigationType();
+  const prev = useRef<{ key: string; path: string; search: string } | null>(null);
+
+  useEffect(() => {
+    // we put the page back ourselves, and only the page it belongs to
+    history.scrollRestoration = "manual";
+    return () => {
+      history.scrollRestoration = "auto";
+    };
+  }, []);
+
+  // React renders the next location before it touches the page, so right here window.scrollY is still
+  // where the old one was left. That is the moment to write it down.
+  if (prev.current && prev.current.key !== key) left.set(prev.current.key, window.scrollY);
+
+  useLayoutEffect(() => {
+    const before = prev.current;
+    prev.current = { key, path: pathname, search };
+    // strict mode runs this twice on first paint, so "same key" counts as the first paint too
+    const firstPaint = !before || before.key === key;
+
+    if (hash) {
+      // the page may still be loading its chunk, so look for the section for a moment
+      let tries = 0;
+      const id = hash.slice(1);
+      const t = window.setInterval(() => {
+        const el = document.getElementById(id);
+        if (el || ++tries > 20) {
+          window.clearInterval(t);
+          if (el) scrollToElement(el, 0);
+        }
+      }, 60);
+      return () => window.clearInterval(t);
+    }
+    if (firstPaint) return;
+
+    const samePage = before.path === pathname;
+    // typing in the commands search rewrites the url, it is not a trip somewhere
+    if (samePage && before.search !== search) return;
+    if (type === "POP") return restore(left.get(key) ?? 0);
+
+    // a link to the page you are already on rolls you back up to the top
+    scrollToY(0, { immediate: !samePage });
+    // and a new page gets focus, or a keyboard or screen reader starts again from the top of the document
+    if (!samePage) document.getElementById("main")?.focus({ preventScroll: true });
+  }, [key]);
   return null;
 }
 

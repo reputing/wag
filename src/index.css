@@ -5,6 +5,9 @@
 
 /* shadcn and 21st.dev snippets use `dark:`; wag's night mode answers to it too */
 @custom-variant dark (&:where([data-theme="night"], [data-theme="night"] *, .dark, .dark *));
+/* short windows. tiny is registered after short, so it wins where both match */
+@custom-variant short (@media (max-height: 700px));
+@custom-variant tiny (@media (max-height: 620px));
 
 /* ------------------------------------------------------------------------- */
 /* tokens                                                                     */
@@ -34,7 +37,7 @@
   --biscuit: #f6cf8f;
   --caramel: #e39a45;
   --link: #1f6fd0;
-  --ring: #1f6fd0;
+  --ring: var(--ink); /* ink outline: strong on every fill, and it is not the browser's stock blue */
   --grass: #8fe08a;
   --grass-deep: #4fb85a;
 
@@ -98,7 +101,6 @@
   --biscuit: #e9b872;
   --caramel: #f0a85a;
   --link: #8cc4ff;
-  --ring: #8cc4ff;
   --grass: #3f7d57;
   --grass-deep: #2b5a40;
 
@@ -241,6 +243,53 @@
     border-radius: 14px;
   }
   img, svg { display: block; max-width: 100%; }
+  html { accent-color: var(--cherry); }
+  input, textarea { caret-color: var(--cherry-deep); }
+}
+
+/* ------------------------------------------------------------------------- */
+/* scrollbars. The browser's grey bar with arrow buttons is the one thing on   */
+/* the page that does not look like wag, so every scroll box gets its own:     */
+/*   - the page: a chunky sticker bar, ink outlined, with a biscuit thumb      */
+/*   - anything else: a thin soft bar that only shows as a quiet pill          */
+/* Chromium and Safari read ::-webkit-scrollbar. For the page that means the   */
+/* body, because the body's overflow-x: clip is what reaches the viewport.     */
+/* Firefox has only scrollbar-color and scrollbar-width. Chromium ignores      */
+/* ::-webkit-scrollbar as soon as scrollbar-color is set, so each engine gets  */
+/* a path of its own.                                                          */
+/* ------------------------------------------------------------------------- */
+@layer base {
+  @supports selector(::-webkit-scrollbar) {
+    ::-webkit-scrollbar { width: 12px; height: 12px; }
+    ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+    ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+    ::-webkit-scrollbar-thumb {
+      min-width: 40px;
+      min-height: 40px;
+      border: 3px solid transparent;
+      border-radius: 999px;
+      background-color: color-mix(in oklab, var(--ink) 32%, transparent);
+      background-clip: padding-box;
+    }
+    ::-webkit-scrollbar-thumb:hover { background-color: color-mix(in oklab, var(--ink) 52%, transparent); }
+
+    html::-webkit-scrollbar, body::-webkit-scrollbar { width: 20px; height: 20px; }
+    html::-webkit-scrollbar-track, body::-webkit-scrollbar-track { background: var(--paper-2); box-shadow: inset 3px 0 0 var(--line); }
+    html::-webkit-scrollbar-thumb, body::-webkit-scrollbar-thumb {
+      border: 3px solid transparent;
+      border-left-width: 6px;
+      /* a dog biscuit. The paw that follows the scroll is already cherry, so the bar is not */
+      background-color: var(--biscuit);
+      background-clip: padding-box;
+      box-shadow: inset 0 0 0 3px var(--line);
+    }
+    html::-webkit-scrollbar-thumb:hover, body::-webkit-scrollbar-thumb:hover,
+    html::-webkit-scrollbar-thumb:active, body::-webkit-scrollbar-thumb:active { background-color: var(--cherry); }
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    * { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--ink) 38%, transparent) transparent; }
+    html { scrollbar-width: auto; scrollbar-color: var(--biscuit) var(--paper-2); }
+  }
 }
 
 /* ------------------------------------------------------------------------- */

@@ -45,6 +45,11 @@ before you say it is done. Batch the checks at the end of a piece of work instea
 10. Unknown paths get the app shell with status 200 (single page app fallback). `NotFound` sets `noindex`, and every page sets its own canonical through `useTitle`.
 11. Lenis intercepts the wheel. The config allows nested scrolling and stands down while a Radix dialog has locked the page (`data-scroll-locked`). Keep both if you touch `src/lib/scroll.ts`.
 12. `ScrollPaw` moves with transforms. Do not go back to `top`/`left`, which forces layout on every scroll frame.
+13. Scrollbars are styled in `src/index.css`: a sticker bar for the page, a thin soft one for everything else, and a `scrollbar-color` path for Firefox only (Chromium ignores `::-webkit-scrollbar` once `scrollbar-color` is set, hence the `@supports` split). The page bar is read from `body`, not `html`, because `body { overflow-x: clip }` is what reaches the viewport. Playwright hides scrollbars unless you launch with `ignoreDefaultArgs: ['--hide-scrollbars']`, so you will not see them in a normal screenshot.
+14. Short windows have two named height tiers, `short:` (700px) and `tiny:` (620px), registered in `index.css` with `tiny` last so it wins. The rail, dock and hero use them. A raw `[@media(max-height:...)]` variant sorts unpredictably against another one.
+15. The hero is `100svh` minus a strip, and its wordmark is capped by window height (`min(26vw, 34svh)`), so it fills the first screen on a 1440p monitor and still fits a 560px window.
+16. `ScrollManager` (in `Layout.tsx`) owns scroll position: new pages start at the top and take focus on `main`, back and forward restore where each entry was left, and the browser's own restoring is switched off. With Lenis on, leaving that to the browser made Back snap to the top and then glide down.
+17. Inputs are at least 16px on a phone or iOS zooms the page in when they take focus. The focus ring is `--ring`, which is the ink colour, not blue.
 
 ## Cloudflare
 

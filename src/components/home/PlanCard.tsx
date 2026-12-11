@@ -58,7 +58,7 @@ export function PlanCard({
         <div className="flex items-center justify-between gap-4">
           <p className="label m-0">{plan.tag}</p>
           {plus && (
-            <span aria-hidden className="-mb-2 -mt-2 grid size-11 rotate-[10deg] place-items-center rounded-full border-[3px] border-line bg-cherry text-on-accent shadow-[0_3px_0_var(--line)]">
+            <span aria-hidden className="-mb-2 -mt-2 grid size-11 -translate-y-1.5 rotate-[10deg] place-items-center rounded-full border-[3px] border-line bg-cherry text-on-accent shadow-[0_3px_0_var(--line)]">
               <MedalIcon size={22} weight="fill" />
             </span>
           )}

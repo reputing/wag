@@ -27,7 +27,7 @@ function useDockScale(mouseY: MotionValue<number>, ref: RefObject<HTMLElement | 
   return useSpring(raw, { mass: 0.1, stiffness: 260, damping: 15 });
 }
 
-const ROW = "rail-row group relative flex h-14 w-full items-center rounded-[22px] pl-[7px] pr-3 text-left no-underline [@media(max-height:700px)]:h-12";
+const ROW = "rail-row group relative flex h-14 w-full items-center rounded-[22px] pl-[7px] pr-3 text-left no-underline short:h-12 tiny:h-[42px]";
 const LABEL = "relative z-10 ml-3 min-w-0 flex-1 truncate whitespace-nowrap text-[1.02rem] font-extrabold";
 
 function RowLabel({ open, i, children }: { open: boolean; i: number; children: ReactNode }) {
@@ -50,7 +50,7 @@ function Bubble({ scale, children, tone }: { scale: MotionValue<number>; childre
     <motion.span
       style={{ scale }}
       className={cn(
-        "relative z-10 grid size-11 shrink-0 place-items-center rounded-2xl transition-colors duration-200",
+        "relative z-10 grid size-11 shrink-0 place-items-center rounded-2xl transition-colors duration-200 tiny:size-9",
         tone === "cherry" ? "border-[3px] border-line bg-cherry text-on-accent shadow-[0_3px_0_var(--line)]" : "group-hover:bg-paper/70",
       )}
     >
@@ -262,7 +262,7 @@ export function Rail() {
       <motion.nav
         ref={navRef}
         aria-label="main"
-        className="glass pointer-events-auto relative flex max-h-[calc(100dvh-2rem)] flex-col overflow-y-auto overflow-x-hidden rounded-[38px] p-[6px] shadow-[inset_0_2px_0_var(--glass-rim),0_6px_0_var(--line),0_26px_44px_-18px_var(--soft-shadow)] scrollbar-none"
+        className="glass pointer-events-auto relative flex max-h-[calc(100dvh-2rem)] flex-col scrollbar-none overflow-y-auto overflow-x-hidden rounded-[38px] p-[6px] shadow-[inset_0_2px_0_var(--glass-rim),0_6px_0_var(--line),0_26px_44px_-18px_var(--soft-shadow)] scrollbar-none"
         initial={{ x: -120, opacity: 0, width: W_SHUT }}
         animate={{ x: 0, opacity: 1, width: open ? W_OPEN : W_SHUT }}
         transition={{
@@ -279,7 +279,7 @@ export function Rail() {
         }}
       >
         {/* the logo, ringed by how far down the page you are */}
-        <Link to="/" aria-label="wag, back to the front page" className="relative flex h-[70px] w-full items-center rounded-[22px] no-underline [@media(max-height:700px)]:h-[62px]">
+        <Link to="/" aria-label="wag, back to the front page" className="relative flex h-[70px] w-full items-center rounded-[22px] no-underline short:h-[62px] tiny:h-[58px]">
           {/* 58px is the rail's whole inner width, so this sits on the same centre line as the rows below */}
           <span className="relative grid size-[58px] shrink-0 place-items-center">
             <svg className="absolute inset-0 -rotate-90" viewBox="0 0 58 58" aria-hidden>

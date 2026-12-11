@@ -52,7 +52,7 @@ export default function Status() {
       : s.phase === "down"
         ? { mood: "bad" as const, text: "not answering", note: "the status check did not come back. the page you are on still loaded, so this may just be a blip." }
         : { mood: "wait" as const, text: "checking", note: "asking the server how it is." };
-  const bot = s.phase === "ready" ? BOT[s.status.bot] : { mood: "wait" as const, text: s.phase === "down" ? "could not check" : "checking", note: "this row follows the site check above it." };
+  const bot = s.phase === "ready" ? BOT[s.status.bot] : { mood: "wait" as const, text: s.phase === "down" ? "could not check" : "checking", note: "this row follows the site check above it, then asks the bot how it is doing today." };
   const at = s.phase === "ready" ? new Date(s.status.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" }).toLowerCase() : null;
 
   return (

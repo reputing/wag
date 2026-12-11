@@ -423,7 +423,7 @@ export function Playground() {
                         autoCapitalize="off"
                         spellCheck={false}
                         enterKeyHint="send"
-                        className="h-12 min-w-0 flex-1 rounded-full border-[3px] border-line bg-paper px-5 font-mono text-[0.95rem] font-medium text-ink outline-none placeholder:text-ink-soft focus-visible:shadow-[0_0_0_3px_var(--ring)]"
+                        className="h-12 min-w-0 flex-1 rounded-full border-[3px] border-line bg-paper px-5 font-mono text-base font-medium text-ink outline-none placeholder:text-ink-soft focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-ring lg:text-[0.95rem]"
                       />
                       <button
                         type="submit"

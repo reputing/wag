@@ -9,7 +9,10 @@ function Cloud({ className }: { className?: string }) {
         d="M38 100 C15 100 4 85 8 71 C12 57 28 53 41 57 C41 35 63 21 85 25 C97 8 130 6 144 27 C162 19 187 31 187 53 C207 53 221 69 215 85 C211 95 201 100 190 100 Z"
         fill="var(--cloud, #fff)"
         stroke="var(--line)"
-        strokeWidth="4.5"
+        // a cloud is background, so its outline is softer than the stickers in front of it; a full ink line
+        // drifting through a paragraph reads as a smudge on the words
+        strokeOpacity="0.5"
+        strokeWidth="4"
         strokeLinejoin="round"
       />
       <path d="M52 86 C46 86 42 82 43 77" fill="none" stroke="var(--line)" strokeOpacity="0.16" strokeWidth="4" strokeLinecap="round" />

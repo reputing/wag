@@ -15,7 +15,7 @@ const MAIN = NAV.filter((n) => n.id === "home" || n.id === "commands" || n.id ==
 function Tab({ to, label, icon: Ico, end }: { to: string; label: string; icon: Icon; end?: boolean }) {
   return (
     <li className="m-0 list-none">
-      <NavLink to={to} end={end} className="relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-[22px] no-underline">
+      <NavLink to={to} end={end} className="relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-[22px] no-underline tiny:h-12">
         {({ isActive }) => (
           <>
             {isActive && (
@@ -26,7 +26,7 @@ function Tab({ to, label, icon: Ico, end }: { to: string; label: string; icon: I
               />
             )}
             <Ico size={24} weight={isActive ? "fill" : "bold"} className={cn("relative z-10", isActive ? "text-on-accent" : "text-ink")} />
-            <span className={cn("relative z-10 text-[0.7rem] font-extrabold leading-none", isActive ? "text-on-accent" : "text-ink")}>{label}</span>
+            <span className={cn("relative z-10 text-[0.7rem] font-extrabold leading-none tiny:sr-only", isActive ? "text-on-accent" : "text-ink")}>{label}</span>
           </>
         )}
       </NavLink>
@@ -65,7 +65,7 @@ export function Dock() {
   const [more, setMore] = useState(false);
 
   const fetchBtn = (
-    <span className="grid size-16 place-items-center rounded-full border-[3px] border-line bg-cherry text-on-accent shadow-[0_5px_0_var(--line)] transition-transform duration-200 ease-boing active:translate-y-1 active:shadow-[0_1px_0_var(--line)]">
+    <span className="grid size-16 place-items-center rounded-full border-[3px] border-line bg-cherry text-on-accent tiny:size-12 shadow-[0_5px_0_var(--line)] transition-transform duration-200 ease-boing active:translate-y-1 active:shadow-[0_1px_0_var(--line)]">
       <PawPrintIcon size={30} weight="fill" />
     </span>
   );
@@ -82,14 +82,14 @@ export function Dock() {
           ))}
           <li className="m-0 flex list-none justify-center">
             {invite ? (
-              <a href="/invite" aria-label="fetch wag, add it to your server" className="-mt-7 no-underline">
+              <a href="/invite" aria-label="fetch wag, add it to your server" className="-mt-7 no-underline tiny:-mt-4">
                 {fetchBtn}
               </a>
             ) : (
               <button
                 type="button"
                 aria-label="fetch wag (not out yet)"
-                className="-mt-7 cursor-pointer border-0 bg-transparent p-0"
+                className="-mt-7 cursor-pointer border-0 bg-transparent p-0 tiny:-mt-4"
                 onClick={() => toast("wag is still in the doghouse. the real button lands here the moment it is ready.", "paw")}
               >
                 {fetchBtn}
@@ -104,10 +104,10 @@ export function Dock() {
               type="button"
               onClick={() => setMore(true)}
               aria-haspopup="dialog"
-              className="flex h-14 w-full cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[22px] border-0 bg-transparent"
+              className="flex h-14 w-full cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[22px] border-0 bg-transparent tiny:h-12"
             >
               <DotsThreeOutlineIcon size={24} weight="bold" />
-              <span className="text-[0.7rem] font-extrabold leading-none">more</span>
+              <span className="text-[0.7rem] font-extrabold leading-none tiny:sr-only">more</span>
             </button>
           </li>
         </ul>

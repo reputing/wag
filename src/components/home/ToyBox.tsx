@@ -57,7 +57,7 @@ function Panel({ id }: { id: ModuleId }) {
       <ul className="m-0 grid list-none content-start gap-1 p-0">
         {shown.map((c) => (
           <li key={c.name} className="m-0 grid gap-1 border-b-[3px] border-dotted border-line/20 py-3.5 first:pt-0">
-            <code className="kbd w-fit max-w-full overflow-x-auto whitespace-nowrap">{usage(c, prefix)}</code>
+            <code className="kbd scrollbar-none w-fit max-w-full overflow-x-auto whitespace-nowrap">{usage(c, prefix)}</code>
             <span className="text-[1rem] font-bold leading-snug text-ink-soft">{c.summary}</span>
           </li>
         ))}
