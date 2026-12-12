@@ -11,7 +11,6 @@ import {
   DotsThreeOutlineIcon,
   FloppyDiskIcon,
   HouseLineIcon,
-  InfoIcon,
   MagnifyingGlassIcon,
   MoonIcon,
   PlusIcon,
@@ -26,7 +25,6 @@ import { Button } from "@/components/ui/Button";
 import { Glyph } from "@/components/ui/Glyph";
 import { Chip } from "@/dash/kit/layout";
 import { LOOK_AFTER, SERVER_PAGES, dashPath, toyPath } from "@/dash/nav";
-import { GUILDS } from "@/dash/sample";
 import { useDash, useGuild } from "@/dash/store";
 import type { SampleGuild } from "@/dash/types";
 import { MODULES } from "@/data/modules";
@@ -83,30 +81,11 @@ function IconButton({ label, onClick, children, className }: { label: string; on
   );
 }
 
-/** the honest label: everything in here is sample data until the bot exists */
-export function PreviewChip() {
-  return (
-    <Popover.Root>
-      <Popover.Trigger className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border-[3px] border-line bg-sun px-3.5 text-[0.9rem] font-extrabold text-on-accent shadow-[0_3px_0_var(--line)] transition-transform duration-150 ease-boing hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none">
-        <InfoIcon size={16} weight="bold" />
-        preview
-      </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Content aria-label="about this preview" align="end" sideOffset={10} collisionPadding={12} className="sticker z-[90] w-[min(92vw,20rem)] p-4 text-[0.98rem] font-bold leading-snug data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95" style={{ borderRadius: 24 }}>
-          <p className="m-0 font-display text-[1.25rem]">a preview, with sample servers</p>
-          <p className="m-0 mt-2 font-medium text-ink-soft">this is the dashboard as it will look when pup launches. the servers, members and numbers are made up, and what you change is saved in this browser only.</p>
-          <Popover.Close className="btn btn-sm mt-3">got it</Popover.Close>
-        </Popover.Content>
-      </Popover.Portal>
-    </Popover.Root>
-  );
-}
-
 /* ---------------------------------------------------------------------------- switching servers */
 
 function ServerSwitcher({ g, compact }: { g: SampleGuild; compact?: boolean }) {
   const [open, setOpen] = useState(false);
-  const { toast } = useToast();
+  const d = useDash();
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger
@@ -118,7 +97,7 @@ function ServerSwitcher({ g, compact }: { g: SampleGuild; compact?: boolean }) {
         <ServerAvatar g={g} size={compact ? 32 : 44} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[1.02rem] font-extrabold leading-tight">{g.name}</span>
-          {!compact && <span className="block truncate text-[0.82rem] font-bold text-ink-soft">sample server</span>}
+          {!compact && <span className="block truncate text-[0.82rem] font-bold text-ink-soft">switch server</span>}
         </span>
         <CaretUpDownIcon size={18} weight="bold" className="shrink-0" />
         <span className="sr-only">, switch server</span>
@@ -127,7 +106,7 @@ function ServerSwitcher({ g, compact }: { g: SampleGuild; compact?: boolean }) {
         <Popover.Content aria-label="switch server" align="start" sideOffset={10} collisionPadding={12} className="sticker z-[90] w-[min(92vw,21rem)] overflow-hidden p-2 data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95" style={{ borderRadius: 26 }}>
           <p className="label m-0 px-2.5 pb-1.5 pt-2">your servers</p>
           <ul className="m-0 grid list-none gap-1 p-0">
-            {GUILDS.map((s) => (
+            {d.guilds.map((s) => (
               <li key={s.id}>
                 <Link
                   to={s.pup ? dashPath(s.id) : "/dashboard"}
@@ -137,7 +116,7 @@ function ServerSwitcher({ g, compact }: { g: SampleGuild; compact?: boolean }) {
                   <ServerAvatar g={s} size={36} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[0.98rem] font-extrabold leading-tight">{s.name}</span>
-                    <span className="block text-[0.8rem] font-bold text-ink">{s.pup ? `${s.members.toLocaleString("en-US")} members` : "pup is not here yet"}</span>
+                    <span className="block text-[0.8rem] font-bold text-ink">{s.pup ? (s.members ? `${s.members.toLocaleString("en-US")} members` : "pup is here") : "pup is not here yet"}</span>
                   </span>
                   {s.id === g.id && <CheckIcon size={16} weight="bold" />}
                 </Link>
@@ -148,10 +127,10 @@ function ServerSwitcher({ g, compact }: { g: SampleGuild; compact?: boolean }) {
             <Link to="/dashboard" onClick={() => setOpen(false)} className="flex min-h-11 items-center gap-3 rounded-2xl px-2.5 text-[0.95rem] font-extrabold text-ink no-underline hover:bg-paper-2">
               all servers
             </Link>
-            <button type="button" onClick={() => { setOpen(false); toast("the invite opens when pup launches.", "paw"); }} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl border-0 bg-transparent px-2.5 text-left text-[0.95rem] font-extrabold text-ink hover:bg-paper-2">
+            <a href="/invite" className="flex min-h-11 items-center gap-3 rounded-2xl px-2.5 text-left text-[0.95rem] font-extrabold text-ink no-underline hover:bg-paper-2">
               <PlusIcon size={16} weight="bold" />
               add pup to another server
-            </button>
+            </a>
           </div>
         </Popover.Content>
       </Popover.Portal>
@@ -237,7 +216,7 @@ function Sidebar({ g }: { g: SampleGuild }) {
           <PersonAvatar name={d.user.name} tint={d.user.tint} size={38} />
           <div className="min-w-0 flex-1 leading-tight">
             <p className="m-0 truncate text-[0.98rem] font-extrabold">{d.user.name}</p>
-            <p className="m-0 text-[0.78rem] font-bold text-ink-soft">preview login</p>
+            <p className="m-0 text-[0.78rem] font-bold text-ink-soft">signed in with discord</p>
           </div>
           <Link to="/docs" aria-label="docs" className="grid size-10 place-items-center rounded-full border-[2.5px] border-line bg-paper text-ink no-underline shadow-[0_2px_0_var(--line)]">
             <BookOpenTextIcon size={18} weight="bold" />
@@ -260,7 +239,6 @@ function MobileBar({ g }: { g: SampleGuild }) {
       <div className="min-w-0 flex-1">
         <ServerSwitcher g={g} compact />
       </div>
-      <PreviewChip />
       <IconButton label="search" onClick={() => setOpen(true)}>
         <MagnifyingGlassIcon size={20} weight="bold" />
       </IconButton>
@@ -290,7 +268,6 @@ function MobileDock({ g }: { g: SampleGuild }) {
   const { theme, toggleTheme } = usePrefs();
   const [overview, cases, board] = LOOK_AFTER;
   const nav = useNavigate();
-  const { toast } = useToast();
   const d = useDash();
   return (
     <>
@@ -361,8 +338,8 @@ function MobileDock({ g }: { g: SampleGuild }) {
                   the site
                 </Link>
               </div>
-              <button type="button" className="mt-1 cursor-pointer border-0 bg-transparent p-2 text-center text-[0.9rem] font-bold text-ink-soft underline underline-offset-4" onClick={() => { d.restoreSample(); setMore(false); toast("sample data is back to how it started.", "paw"); }}>
-                reset the sample data
+              <button type="button" className="mt-1 cursor-pointer border-0 bg-transparent p-2 text-center text-[0.9rem] font-bold text-ink-soft underline underline-offset-4" onClick={() => { void d.signOut(); setMore(false); }}>
+                sign out
               </button>
             </div>
           </Dialog.Content>
@@ -378,15 +355,15 @@ function SaveBar({ g }: { g: SampleGuild }) {
   const d = useDash();
   const { toast } = useToast();
   const n = d.changes(g.id);
-  const save = () => {
-    d.save(g.id);
-    toast("saved. this is a sample server, so it lives in this browser for now.", "ok");
+  const save = async () => {
+    const ok = await d.save(g.id);
+    toast(ok ? "saved. pup picks it up within a minute." : "that did not save. try again in a moment.", ok ? "ok" : "paw");
   };
   useHotkey(
     (e) => e.key.toLowerCase() === "s" && (e.metaKey || e.ctrlKey) && n > 0,
     (e) => {
       e.preventDefault();
-      save();
+      void save();
     },
   );
   return (
@@ -409,7 +386,7 @@ function SaveBar({ g }: { g: SampleGuild }) {
             <Button size="sm" onClick={() => d.discard(g.id)}>
               undo
             </Button>
-            <Button size="sm" tone="cherry" onClick={save}>
+            <Button size="sm" tone="cherry" onClick={() => void save()}>
               <FloppyDiskIcon size={16} weight="bold" />
               save changes
             </Button>
@@ -428,6 +405,7 @@ const GROUP =
   "[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-[0.82rem] [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:text-ink-soft";
 
 function DashPalette({ g }: { g: SampleGuild }) {
+  const d = useDash();
   const { open, setOpen } = usePalette();
   const nav = useNavigate();
   const go = (to: string) => {
@@ -480,7 +458,7 @@ function DashPalette({ g }: { g: SampleGuild }) {
                 })}
               </Command.Group>
               <Command.Group heading="servers" className={GROUP}>
-                {GUILDS.filter((s) => s.id !== g.id).map((s) => (
+                {d.guilds.filter((s) => s.id !== g.id).map((s) => (
                   <Command.Item key={s.id} value={`server ${s.name}`} className={ITEM} onSelect={() => go(s.pup ? dashPath(s.id) : "/dashboard")}>
                     <ServerAvatar g={s} size={26} />
                     {s.name}
@@ -565,8 +543,7 @@ export function PickerFrame() {
         </Link>
         <Chip tone="sun" className="hidden sm:inline-flex">dashboard</Chip>
         <div className="ml-auto flex items-center gap-2">
-          <PreviewChip />
-          <IconButton label="search" onClick={() => setOpen(true)} className="hidden sm:grid">
+              <IconButton label="search" onClick={() => setOpen(true)} className="hidden sm:grid">
             <MagnifyingGlassIcon size={20} weight="bold" />
           </IconButton>
           <IconButton label={theme === "night" ? "switch to day mode" : "switch to night mode"} onClick={toggleTheme}>
@@ -586,6 +563,7 @@ export function PickerFrame() {
 }
 
 function PickerPalette() {
+  const d = useDash();
   const { open, setOpen } = usePalette();
   const nav = useNavigate();
   const go = (to: string) => {
@@ -607,7 +585,7 @@ function PickerPalette() {
             </div>
             <Command.List className="min-h-0 flex-1 overflow-y-auto p-2.5">
               <Command.Empty className="px-4 py-10 text-center text-[1rem] font-bold text-ink-soft">no server by that name.</Command.Empty>
-              {GUILDS.map((s) => (
+              {d.guilds.map((s) => (
                 <Command.Item key={s.id} value={`server ${s.name}`} className={ITEM} onSelect={() => go(s.pup ? dashPath(s.id) : "/dashboard")}>
                   <ServerAvatar g={s} size={30} />
                   {s.name}

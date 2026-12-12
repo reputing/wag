@@ -3,7 +3,7 @@ import type { ModuleId, Tint } from "@/data/types";
 /** how much of a server the signed-in person looks after */
 export type GuildRole = "owner" | "admin" | "manager";
 
-/** a server in the sample set. The real dashboard will get these from Discord once there is a bot. */
+/** a server the signed in person can manage, as the dashboard shows it */
 export interface SampleGuild {
   id: string;
   name: string;
@@ -37,33 +37,7 @@ export interface RoleItem {
   members: number;
 }
 
-export interface SampleMember {
-  id: string;
-  name: string;
-  tint: Tint;
-}
-
 export type CaseKind = "warn" | "timeout" | "kick" | "ban" | "unban";
-
-export interface SampleCase {
-  n: number;
-  kind: CaseKind;
-  member: SampleMember;
-  mod: SampleMember;
-  reason: string;
-  /** minutes ago */
-  ago: number;
-  /** how long, for timeouts and bans that expire */
-  length?: string;
-}
-
-export interface SampleActivity {
-  id: string;
-  icon: "join" | "leave" | "mod" | "level" | "ticket" | "filter" | "role" | "star";
-  text: string;
-  /** minutes ago */
-  ago: number;
-}
 
 /** a value held by a settings field. Each field type knows which of these it uses. */
 export type Values = Record<string, unknown>;

@@ -67,7 +67,7 @@ export default function Settings() {
 
         <Panel icon={ShieldCheckIcon} tint="mint" title="permissions" hint="what pup can and cannot do in this server right now">
           <div className="mt-2">
-            <Health g={g} />
+            <Health />
           </div>
         </Panel>
 
@@ -94,7 +94,7 @@ export default function Settings() {
                 <AlertDialog.Overlay className="fixed inset-0 z-[70] bg-[rgb(58_40_34/0.4)] backdrop-blur-[4px] data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
                 <AlertDialog.Content className="sticker fixed left-1/2 top-1/2 z-[71] w-[min(94vw,28rem)] -translate-x-1/2 -translate-y-1/2 p-6 data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95" style={{ borderRadius: 30 }}>
                   <AlertDialog.Title className="m-0 font-display text-[1.6rem] leading-tight">reset {g.name}?</AlertDialog.Title>
-                  <AlertDialog.Description className="m-0 mt-2 text-[1.02rem] text-ink-soft">every toy goes back to its starting setup and anything you changed here is forgotten. this is a sample server, so nothing real is lost.</AlertDialog.Description>
+                  <AlertDialog.Description className="m-0 mt-2 text-[1.02rem] text-ink-soft">every toy goes back to its starting setup. nothing changes until you press save, so you can still undo it.</AlertDialog.Description>
                   <div className="mt-6 flex flex-wrap justify-end gap-3">
                     <AlertDialog.Cancel asChild>
                       <Button>keep my settings</Button>
@@ -104,7 +104,7 @@ export default function Settings() {
                         tone="cherry"
                         onClick={() => {
                           d.resetGuild(g.id);
-                          toast("back to how it started.", "paw");
+                          toast("back to the starting setup. save to keep it.", "paw");
                         }}
                       >
                         reset it

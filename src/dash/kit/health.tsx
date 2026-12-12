@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { CheckCircleIcon, WarningCircleIcon } from "@phosphor-icons/react";
+import { useGuildData, type GuildData } from "@/dash/store";
 import type { SampleGuild } from "@/dash/types";
 import { cn } from "@/lib/utils";
 
@@ -10,31 +11,22 @@ export interface Check {
   fix?: string;
 }
 
-/** what pup would find if it looked at its own permissions in this server. Sample results, with two servers set up to have problems. */
-export function checksFor(g: SampleGuild): Check[] {
+/** what pup can actually do in this server, read from its own permissions */
+export function checksFor(can: GuildData["botCan"]): Check[] {
+  const fix = "turn this permission on for pup's role, and keep pup's role above the roles it looks after.";
   return [
-    { id: "roles", label: "manage roles", ok: true },
-    { id: "ban", label: "ban and kick members", ok: true },
-    { id: "timeout", label: "time members out", ok: true },
-    { id: "audit", label: "view the audit log", ok: true },
-    {
-      id: "channels",
-      label: "manage channels",
-      ok: g.id !== "late-night-club",
-      fix: "pup’s role sits below @mods, so it cannot change channels they can see. drag pup higher in your server’s role list.",
-    },
-    {
-      id: "webhooks",
-      label: "manage webhooks",
-      ok: g.id !== "pixel-pals",
-      fix: "feed alerts and logs post through webhooks. turn this permission on for pup’s role.",
-    },
-    { id: "messages", label: "read and delete messages", ok: true },
+    { id: "roles", label: "manage roles", ok: can.roles, fix },
+    { id: "ban", label: "ban and kick members", ok: can.ban, fix },
+    { id: "timeout", label: "time members out", ok: can.timeout, fix },
+    { id: "audit", label: "view the audit log", ok: can.audit, fix },
+    { id: "channels", label: "manage channels", ok: can.channels, fix },
+    { id: "webhooks", label: "manage webhooks", ok: can.webhooks, fix },
+    { id: "messages", label: "read and delete messages", ok: can.messages, fix },
   ];
 }
 
-export function Health({ g, compact }: { g: SampleGuild; compact?: boolean }) {
-  const checks = checksFor(g);
+export function Health({ compact }: { g?: SampleGuild; compact?: boolean }) {
+  const checks = checksFor(useGuildData().botCan);
   const bad = checks.filter((c) => !c.ok);
   return (
     <div>
@@ -57,7 +49,6 @@ export function Health({ g, compact }: { g: SampleGuild; compact?: boolean }) {
           </li>
         ))}
       </ul>
-      <p className="m-0 mt-3 text-[0.82rem] font-medium text-ink-soft">sample check. the real one reads pup’s actual permissions.</p>
     </div>
   );
 }

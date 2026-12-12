@@ -1,12 +1,12 @@
 import { Meter } from "@/dash/kit/charts";
 import { PersonAvatar } from "@/dash/DashShell";
-import { nf } from "@/dash/sample";
+import { nf } from "@/dash/format";
 import type { Tint } from "@/data/types";
 
 /** what a member sees when they ask for their rank. It follows the colour you pick, live. */
 export function RankCard({ name = "mochi", tint = "pink", color, level = 12, into = 340, need = 1100, rank = 4, fancy }: { name?: string; tint?: Tint; color: string; level?: number; into?: number; need?: number; rank?: number; fancy?: boolean }) {
   return (
-    <div className="overflow-hidden rounded-[26px] border-[3px] border-line bg-paper shadow-[0_5px_0_var(--line)]" aria-label="a sample rank card" role="img">
+    <div className="overflow-hidden rounded-[26px] border-[3px] border-line bg-paper shadow-[0_5px_0_var(--line)]" aria-label="a rank card" role="img">
       <div className={fancy ? "gingham" : ""} style={{ background: fancy ? undefined : `color-mix(in oklab, ${color} 55%, var(--paper))`, height: 74, borderBottom: "3px solid var(--line)", position: "relative" }}>
         <span className="absolute right-3 top-3 rounded-full border-[2.5px] border-line bg-paper px-3 py-0.5 text-[0.86rem] font-extrabold tabular-nums">rank #{rank}</span>
       </div>

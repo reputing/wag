@@ -1,39 +1,19 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Navigate, useParams } from "react-router-dom";
-import { GUILDS, GUILD_BY_ID, PREVIEW_USER } from "@/dash/sample";
+import { getGuild, getMe, putSettings, signOut as signOutRequest, type GuildPayload, type Me } from "@/dash/api";
 import { SCHEMA, defaultSettings, moduleDefaults, GENERAL_DEFAULTS } from "@/dash/schema";
-import type { GuildSettings, PreviewUser, SampleGuild, Values } from "@/dash/types";
-import type { ModuleId } from "@/data/types";
-import { store as disk } from "@/lib/storage";
+import type { Channel, GuildSettings, RoleItem, SampleGuild, Values } from "@/dash/types";
+import type { ModuleId, Tint } from "@/data/types";
 
 /**
- * The dashboard's memory. Settings you saved live in this browser (so the sample dashboard remembers you),
- * and edits you have not saved yet live in a draft next to them. When there is a bot, `saved` is what the
- * Worker returns and `save` is a request; nothing else in the dashboard has to change.
+ * The dashboard's memory. What is saved comes from the Worker (and so from the same database the bot reads),
+ * and edits you have not saved yet live in a draft next to it. `save` sends the draft; nothing else changes.
  */
 
-const KEY = "pup:dash:v1";
-
 const MODULE_IDS = Object.keys(SCHEMA) as ModuleId[];
+const TINTS: readonly Tint[] = ["pink", "sky", "butter", "mint", "lilac", "peach"];
 
-/** which toys each sample server starts with, so they do not all look the same */
-const EXTRA_ON: Record<string, readonly ModuleId[]> = {
-  "pixel-pals": ["play", "howl", "feeds"],
-  "late-night-club": ["music", "voice", "utility", "tricks"],
-  "tiny-garden": [],
-};
-
-function freshFor(gid: string): GuildSettings {
-  const s = defaultSettings();
-  for (const id of EXTRA_ON[gid] ?? []) s.modules[id].enabled = true;
-  if (gid === "tiny-garden") for (const id of MODULE_IDS) s.modules[id].enabled = false;
-  // the first server starts half way through setup, so the checklist on the overview has something to tick off
-  if (gid === "mochis-den") {
-    s.modules.welcome.enabled = false;
-    s.modules.tickets.enabled = false;
-  }
-  return s;
-}
+const freshFor = (_gid?: string): GuildSettings => defaultSettings();
 
 /** keep what was saved if it still has the right shape, and fall back to the default if it does not */
 function coerce(def: unknown, v: unknown): unknown {
@@ -57,19 +37,6 @@ function revive(gid: string, raw: unknown): GuildSettings {
   return base;
 }
 
-function load(): Record<string, GuildSettings> {
-  const out: Record<string, GuildSettings> = {};
-  let raw: Record<string, unknown> = {};
-  try {
-    const text = disk.get(KEY);
-    if (text) raw = JSON.parse(text) as Record<string, unknown>;
-  } catch {
-    raw = {};
-  }
-  for (const g of GUILDS) out[g.id] = revive(g.id, raw[g.id]);
-  return out;
-}
-
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
 function countChanges(saved: GuildSettings, draft: GuildSettings): number {
@@ -86,37 +53,103 @@ function countChanges(saved: GuildSettings, draft: GuildSettings): number {
 
 /* ---------------------------------------------------------------------------- context */
 
+type Status = "loading" | "out" | "ready" | "error";
+
 interface DashApi {
+  status: Status;
+  /** false until the site has a bot application to sign in with */
+  configured: boolean;
   guilds: readonly SampleGuild[];
-  user: PreviewUser;
+  user: { name: string; tint: Tint; avatar: string | null; id: string };
   /** what the dashboard shows: the saved settings with your edits on top */
   settings: (gid: string) => GuildSettings;
   changes: (gid: string) => number;
   setGeneral: (gid: string, key: string, value: unknown) => void;
   setEnabled: (gid: string, mod: ModuleId, on: boolean) => void;
   setValue: (gid: string, mod: ModuleId, key: string, value: unknown) => void;
-  save: (gid: string) => void;
+  save: (gid: string) => Promise<boolean>;
   discard: (gid: string) => void;
-  /** put one server back to how it started */
+  /** put one server back to the defaults (still needs a save to stick) */
   resetGuild: (gid: string) => void;
-  /** forget everything and go back to the sample defaults */
-  restoreSample: () => void;
   /** a copy of what is saved, for the export button */
   exportJson: (gid: string) => string;
+  signOut: () => Promise<void>;
+  /** fetch one server's details, once */
+  loadGuild: (gid: string) => void;
+  guildData: (gid: string) => GuildData | "loading" | "missing";
+}
+
+export interface GuildData {
+  channels: Channel[];
+  roles: RoleItem[];
+  botCan: GuildPayload["botCan"];
 }
 
 const Ctx = createContext<DashApi | null>(null);
 
-export function DashProvider({ children }: { children: ReactNode }) {
-  const [saved, setSaved] = useState<Record<string, GuildSettings>>(load);
-  const [draft, setDraft] = useState<Record<string, GuildSettings>>({});
+function hash(text: string): number {
+  let h = 0;
+  for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return h;
+}
 
-  const view = useCallback((gid: string): GuildSettings => draft[gid] ?? saved[gid] ?? freshFor(gid), [draft, saved]);
+export function DashProvider({ children }: { children: ReactNode }) {
+  const [me, setMe] = useState<Me | null>(null);
+  const [status, setStatus] = useState<Status>("loading");
+  const [saved, setSaved] = useState<Record<string, GuildSettings>>({});
+  const [draft, setDraft] = useState<Record<string, GuildSettings>>({});
+  const [data, setData] = useState<Record<string, GuildData | "missing">>({});
+  const [live, setLive] = useState<Record<string, { members: number; online: number }>>({});
+  const asked = useRef(new Set<string>());
+
+  useEffect(() => {
+    let alive = true;
+    getMe()
+      .then((m) => {
+        if (!alive) return;
+        setMe(m);
+        setStatus(m.user ? "ready" : "out");
+      })
+      .catch(() => alive && setStatus("error"));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const guilds = useMemo<SampleGuild[]>(
+    () =>
+      (me?.guilds ?? []).map((g) => ({
+        id: g.id,
+        name: g.name,
+        initial: (g.name.match(/[\p{L}\p{N}]/u)?.[0] ?? "?").toLowerCase(),
+        tint: TINTS[hash(g.id) % TINTS.length] ?? "pink",
+        members: live[g.id]?.members ?? 0,
+        online: live[g.id]?.online ?? 0,
+        role: g.role,
+        pup: g.pup,
+        plus: false,
+      })),
+    [me, live],
+  );
+
+  const loadGuild = useCallback((gid: string) => {
+    if (asked.current.has(gid)) return;
+    asked.current.add(gid);
+    getGuild(gid)
+      .then((p) => {
+        setData((d) => ({ ...d, [gid]: { channels: p.channels, roles: p.roles, botCan: p.botCan } }));
+        setLive((l) => ({ ...l, [gid]: { members: p.guild.members, online: p.guild.online } }));
+        setSaved((s) => ({ ...s, [gid]: revive(gid, p.settings) }));
+      })
+      .catch(() => setData((d) => ({ ...d, [gid]: "missing" })));
+  }, []);
+
+  const view = useCallback((gid: string): GuildSettings => draft[gid] ?? saved[gid] ?? freshFor(), [draft, saved]);
 
   const edit = useCallback(
     (gid: string, fn: (s: GuildSettings) => void) => {
       setDraft((d) => {
-        const next = structuredClone(d[gid] ?? saved[gid] ?? freshFor(gid));
+        const next = structuredClone(d[gid] ?? saved[gid] ?? freshFor());
         fn(next);
         return { ...d, [gid]: next };
       });
@@ -124,52 +157,47 @@ export function DashProvider({ children }: { children: ReactNode }) {
     [saved],
   );
 
-  const persist = useCallback((next: Record<string, GuildSettings>) => {
-    try {
-      disk.set(KEY, JSON.stringify(next));
-    } catch {
-      /* private mode: the dashboard still works, it just forgets on reload */
-    }
-  }, []);
-
   const api = useMemo<DashApi>(
     () => ({
-      guilds: GUILDS,
-      user: PREVIEW_USER,
+      status,
+      configured: me?.configured ?? true,
+      guilds,
+      user: { name: me?.user?.name ?? "you", tint: "pink", avatar: me?.user?.avatar ?? null, id: me?.user?.id ?? "" },
       settings: view,
       changes: (gid) => (draft[gid] && saved[gid] ? countChanges(saved[gid], draft[gid]) : 0),
       setGeneral: (gid, key, value) => edit(gid, (s) => void (s.general[key] = value)),
       setEnabled: (gid, mod, on) => edit(gid, (s) => void (s.modules[mod].enabled = on)),
       setValue: (gid, mod, key, value) => edit(gid, (s) => void (s.modules[mod].values[key] = value)),
-      save: (gid) => {
+      save: async (gid) => {
         const d = draft[gid];
-        if (!d) return;
-        const next = { ...saved, [gid]: d };
-        setSaved(next);
+        if (!d) return true;
+        try {
+          await putSettings(gid, { general: d.general, modules: d.modules });
+        } catch {
+          return false;
+        }
+        setSaved((s) => ({ ...s, [gid]: d }));
         setDraft(({ [gid]: _gone, ...rest }) => rest);
-        persist(next);
+        return true;
       },
       discard: (gid) => setDraft(({ [gid]: _gone, ...rest }) => rest),
-      resetGuild: (gid) => {
-        const next = { ...saved, [gid]: freshFor(gid) };
-        setSaved(next);
-        setDraft(({ [gid]: _gone, ...rest }) => rest);
-        persist(next);
-      },
-      restoreSample: () => {
-        const fresh: Record<string, GuildSettings> = {};
-        for (const g of GUILDS) fresh[g.id] = freshFor(g.id);
-        setSaved(fresh);
+      resetGuild: (gid) => setDraft((d) => ({ ...d, [gid]: freshFor() })),
+      exportJson: (gid) => JSON.stringify(saved[gid] ?? freshFor(), null, 2),
+      signOut: async () => {
+        await signOutRequest().catch(() => null);
+        setMe((m) => (m ? { ...m, user: null, guilds: [] } : m));
+        setSaved({});
         setDraft({});
-        persist(fresh);
+        setStatus("out");
       },
-      exportJson: (gid) => JSON.stringify(saved[gid] ?? freshFor(gid), null, 2),
+      loadGuild,
+      guildData: (gid) => data[gid] ?? "loading",
     }),
-    [view, draft, saved, edit, persist],
+    [status, me, guilds, view, draft, saved, edit, loadGuild, data],
   );
 
   // leaving with edits you have not saved is probably a mistake
-  const dirty = Object.keys(draft).length > 0 && GUILDS.some((g) => draft[g.id] && saved[g.id] && countChanges(saved[g.id]!, draft[g.id]!) > 0);
+  const dirty = Object.keys(draft).some((gid) => saved[gid] && countChanges(saved[gid], draft[gid]!) > 0);
   useEffect(() => {
     if (!dirty) return;
     const on = (e: BeforeUnloadEvent) => e.preventDefault();
@@ -189,13 +217,33 @@ export function useDash(): DashApi {
 /* ---------------------------------------------------------------------------- the server in the address bar */
 
 const GuildCtx = createContext<SampleGuild | null>(null);
+const DataCtx = createContext<GuildData | null>(null);
 
-/** puts the server named in the url on the page, or sends people back to the picker if there is none */
+/** puts the server named in the url on the page, once its details have arrived */
 export function GuildGate({ children }: { children: ReactNode }) {
   const { gid } = useParams();
-  const g = gid ? GUILD_BY_ID[gid] : undefined;
-  if (!g) return <Navigate to="/dashboard" replace />;
-  return <GuildCtx.Provider value={g}>{children}</GuildCtx.Provider>;
+  const d = useDash();
+  const g = gid ? d.guilds.find((x) => x.id === gid) : undefined;
+  useEffect(() => {
+    if (gid && g?.pup) d.loadGuild(gid);
+    // loadGuild never changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gid, g?.pup]);
+  if (!g || !g.pup) return <Navigate to="/dashboard" replace />;
+  const gd = d.guildData(g.id);
+  if (gd === "missing") return <Navigate to="/dashboard" replace />;
+  if (gd === "loading" || !d.settings(g.id)) return <p className="p-10 text-center text-[1.1rem] font-bold text-ink-soft">fetching {g.name}...</p>;
+  return (
+    <GuildCtx.Provider value={d.guilds.find((x) => x.id === g.id) ?? g}>
+      <DataCtx.Provider value={gd}>{children}</DataCtx.Provider>
+    </GuildCtx.Provider>
+  );
+}
+
+export function useGuildData(): GuildData {
+  const v = useContext(DataCtx);
+  if (!v) return { channels: [], roles: [], botCan: { roles: true, ban: true, timeout: true, audit: true, channels: true, webhooks: true, messages: true } };
+  return v;
 }
 
 /** the current server if there is one, for pieces that also live outside the dashboard */
@@ -234,4 +282,68 @@ export function useGeneral() {
 export function useSettings(): GuildSettings {
   const g = useGuild();
   return useDash().settings(g.id);
+}
+
+/* ---------------------------------------------------------------------------- things that are fetched per page */
+
+import type { Tint as TintT } from "@/data/types";
+import { getCases, getLeaderboard, type ApiCase, type ApiRank } from "@/dash/api";
+
+const tintOf = (id: string): TintT => TINTS[hash(id) % TINTS.length] ?? "pink";
+
+export interface LiveCase {
+  n: number;
+  kind: "warn" | "timeout" | "kick" | "ban" | "unban";
+  member: { id: string; name: string; tint: TintT };
+  mod: { id: string; name: string; tint: TintT };
+  reason: string;
+  /** minutes ago */
+  ago: number;
+  length?: string;
+}
+
+export interface Ranked {
+  member: { id: string; name: string; tint: TintT };
+  xp: number;
+  level: number;
+}
+
+function usePageData<T>(load: () => Promise<T>, key: string): { data: T | null; loading: boolean; failed: boolean } {
+  const [state, setState] = useState<{ key: string; data: T | null; failed: boolean }>({ key: "", data: null, failed: false });
+  useEffect(() => {
+    let alive = true;
+    load()
+      .then((data) => alive && setState({ key, data, failed: false }))
+      .catch(() => alive && setState({ key, data: null, failed: true }));
+    return () => {
+      alive = false;
+    };
+    // load is built from the key
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return { data: state.key === key ? state.data : null, loading: state.key !== key, failed: state.key === key && state.failed };
+}
+
+export function useCases(gid: string) {
+  const r = usePageData<ApiCase[]>(() => getCases(gid), `cases:${gid}`);
+  const cases = useMemo<LiveCase[] | null>(
+    () =>
+      r.data?.map((c) => ({
+        n: c.n,
+        kind: (["warn", "timeout", "kick", "ban", "unban"].includes(c.kind) ? c.kind : "warn") as LiveCase["kind"],
+        member: { ...c.member, tint: tintOf(c.member.id) },
+        mod: { ...c.mod, tint: tintOf(c.mod.id) },
+        reason: c.reason || "no reason given",
+        ago: Math.max(0, (Date.now() - c.at) / 60000),
+        ...(c.length ? { length: c.length } : {}),
+      })) ?? null,
+    [r.data],
+  );
+  return { cases, loading: r.loading, failed: r.failed };
+}
+
+export function useLeaderboard(gid: string) {
+  const r = usePageData<ApiRank[]>(() => getLeaderboard(gid), `lb:${gid}`);
+  const rows = useMemo<Ranked[] | null>(() => r.data?.map((x) => ({ member: { id: x.id, name: x.name, tint: tintOf(x.id) }, xp: x.xp, level: Math.floor(Math.sqrt(x.xp / 100)) })) ?? null, [r.data]);
+  return { rows, loading: r.loading, failed: r.failed };
 }

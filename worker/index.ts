@@ -8,6 +8,7 @@
 // invite within a minute.
 
 import { Container, getContainer } from "@cloudflare/containers";
+import { dash } from "./dash";
 
 /** The always-on bot. A container that stays up and holds pup's connection to Discord.
  *  It reaches its data through this Worker's /internal routes, never through the database directly. */
@@ -262,6 +263,10 @@ export default {
         },
         { cache: "public, max-age=60, s-maxage=60" },
       );
+    }
+
+    if (pathname.startsWith("/api/auth/") || pathname === "/api/me" || pathname.startsWith("/api/guilds/")) {
+      return dash(request, env, url);
     }
 
     if (pathname.startsWith("/internal/")) {

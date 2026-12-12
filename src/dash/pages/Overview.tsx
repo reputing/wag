@@ -1,84 +1,50 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import {
   ArrowRightIcon,
   CheckIcon,
-  CookieIcon,
-  DoorIcon,
   GavelIcon,
   ListChecksIcon,
   PulseIcon,
   ShieldWarningIcon,
   SquaresFourIcon,
-  StarIcon,
-  TagIcon,
   UserMinusIcon,
   UserPlusIcon,
-  type Icon,
 } from "@phosphor-icons/react";
 import { Reveal } from "@/components/ui/Reveal";
 import { Rich } from "@/components/ui/Rich";
 import { Switch } from "@/components/ui/Switch";
 import { PageHeader, useDashTitle } from "@/dash/DashShell";
-import { Bars, Ring, Spark } from "@/dash/kit/charts";
-import { Segmented } from "@/dash/kit/controls";
+import { Ring } from "@/dash/kit/charts";
 import { Health } from "@/dash/kit/health";
 import { Chip, Panel } from "@/dash/kit/layout";
 import { toyPath, dashPath } from "@/dash/nav";
-import { activityFor, ago, nf, statsFor, type Series } from "@/dash/sample";
-import { useDash, useGuild, useSettings } from "@/dash/store";
-import type { SampleActivity } from "@/dash/types";
+import { ago, nf } from "@/dash/format";
+import { useCases, useDash, useGuild, useSettings } from "@/dash/store";
 import { MODULES } from "@/data/modules";
 import { MODULE_ICON } from "@/data/moduleIcons";
 import { Glyph } from "@/components/ui/Glyph";
 import { cn } from "@/lib/utils";
 
-const sum7 = (s: Series): number => s.data.slice(-7).reduce((a, b) => a + b, 0);
-
-function Stat({ label, value, series, sub, tint }: { label: string; value: string; series: Series; sub: string; tint: string }) {
-  const up = series.delta >= 0;
+function Stat({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
     <div className="sticker flex h-full flex-col p-4 sm:p-5" style={{ borderRadius: 26 }}>
       <p className="label m-0">{label}</p>
       <p className="m-0 mt-1 font-display text-[clamp(1.9rem,3.4vw,2.5rem)] leading-none tabular-nums">{value}</p>
-      <p className="m-0 mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.86rem] font-bold text-ink-soft">
-        <Chip tone={up ? "mint" : "peach"} className="!px-2 !py-0 !text-[0.76rem]">
-          {up ? "up" : "down"} {Math.abs(series.delta)}%
-        </Chip>
-        {sub}
-      </p>
-      <Spark data={series.data.slice(-14)} color={tint} className="mt-3 h-12" label={`${label}, the last two weeks`} />
+      <p className="m-0 mt-1.5 text-[0.86rem] font-bold text-ink-soft">{sub}</p>
     </div>
   );
 }
 
-const ACT_ICON: Record<SampleActivity["icon"], { icon: Icon; tint: "mint" | "pink" | "butter" | "sky" | "lilac" | "peach" }> = {
-  join: { icon: UserPlusIcon, tint: "mint" },
-  leave: { icon: UserMinusIcon, tint: "peach" },
-  mod: { icon: GavelIcon, tint: "pink" },
-  level: { icon: CookieIcon, tint: "butter" },
-  ticket: { icon: DoorIcon, tint: "peach" },
-  filter: { icon: ShieldWarningIcon, tint: "sky" },
-  role: { icon: TagIcon, tint: "lilac" },
-  star: { icon: StarIcon, tint: "butter" },
-};
-
-const DAY_LETTERS = ["s", "m", "t", "w", "t", "f", "s"] as const;
+const CASE_ICON = { warn: ShieldWarningIcon, timeout: ShieldWarningIcon, kick: UserMinusIcon, ban: GavelIcon, unban: UserPlusIcon } as const;
 
 export default function Overview() {
   const g = useGuild();
   const d = useDash();
   const s = useSettings();
   useDashTitle(g.name);
-  const stats = useMemo(() => statsFor(g), [g]);
-  const feed = useMemo(() => activityFor(g.id), [g.id]);
-  const [metric, setMetric] = useState<"messages" | "commands">("messages");
-
-  const series = stats[metric];
-  const bars = series.data.slice(-14);
-  const today = new Date().getDay();
-  const labels = bars.map((_, i) => DAY_LETTERS[(today - (bars.length - 1 - i) + 28) % 7] ?? "");
+  const { cases, loading } = useCases(g.id);
+  const recent = useMemo(() => (cases ?? []).slice(0, 8), [cases]);
 
   const on = MODULES.filter((m) => s.modules[m.id].enabled).length;
   const steps = [
@@ -99,45 +65,20 @@ export default function Overview() {
         title={g.name}
         sub={
           <>
-            {nf.format(g.members)} members, {nf.format(g.online)} online. a sample server.
+            {nf.format(g.members)} members, {nf.format(g.online)} online.
           </>
         }
         right={<Chip tone={g.plus ? "sun" : "paper"}>{g.plus ? "pup+" : "free plan"}</Chip>}
       />
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <Stat label="members" value={nf.format(g.members)} series={stats.members} sub={`+${sum7(stats.members)} this week`} tint="var(--t-mint)" />
-        <Stat label="messages" value={nf.format(sum7(stats.messages))} series={stats.messages} sub="this week" tint="var(--t-sky)" />
-        <Stat label="commands" value={nf.format(sum7(stats.commands))} series={stats.commands} sub="this week" tint="var(--t-lilac)" />
-        <Stat label="pup actions" value={nf.format(sum7(stats.actions))} series={stats.actions} sub="this week" tint="var(--t-pink)" />
+        <Stat label="members" value={nf.format(g.members)} sub="in the server" />
+        <Stat label="online" value={nf.format(g.online)} sub="right now" />
+        <Stat label="toys on" value={`${on}`} sub={`of ${MODULES.length}`} />
+        <Stat label="cases" value={cases ? nf.format(cases.length) : "..."} sub="latest 100" />
       </div>
 
       <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-3">
-        <Reveal className="lg:col-span-2">
-          <Panel
-            icon={PulseIcon}
-            tint="sky"
-            title="the last two weeks"
-            hint="sample numbers"
-            right={
-              <Segmented
-                label="what to chart"
-                value={metric}
-                onChange={setMetric}
-                options={[
-                  ["messages", "messages"],
-                  ["commands", "commands"],
-                ]}
-              />
-            }
-            className="h-full"
-          >
-            <div className="mt-2 h-full min-h-56 sm:min-h-64">
-              <Bars data={bars} labels={labels} label={`${metric} each day for the last two weeks`} />
-            </div>
-          </Panel>
-        </Reveal>
-
         <Reveal delay={0.05}>
           <Panel icon={ListChecksIcon} tint="mint" title="getting set up" hint={done === steps.length ? "all done. nice." : `${done} of ${steps.length} done`} className="h-full">
             <div className="mb-3 mt-1 flex items-center gap-4">
@@ -191,28 +132,29 @@ export default function Overview() {
         </Reveal>
 
         <Reveal delay={0.05}>
-          <Panel icon={PulseIcon} tint="peach" title="what just happened" hint="sample activity" className="h-full">
-            <ul className="m-0 mt-1 grid list-none gap-0.5 p-0">
-              {feed.map((a, i) => {
-                const meta = ACT_ICON[a.icon];
-                return (
-                  <motion.li key={a.id} initial={{ opacity: 0, x: -10 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.03 }} className="m-0 flex items-start gap-3 py-2">
-                    <Glyph icon={meta.icon} tint={meta.tint} size={32} tilt={0} className="!shadow-none" />
+          <Panel icon={PulseIcon} tint="peach" title="what just happened" hint="the latest cases" className="h-full">
+            {recent.length === 0 ? (
+              <p className="m-0 mt-2 text-[0.98rem] font-medium text-ink-soft">{loading ? "fetching..." : "nothing yet. warnings, timeouts, kicks and bans show up here."}</p>
+            ) : (
+              <ul className="m-0 mt-1 grid list-none gap-0.5 p-0">
+                {recent.map((a) => (
+                  <li key={a.n} className="m-0 flex items-start gap-3 py-2">
+                    <Glyph icon={CASE_ICON[a.kind]} tint="pink" size={32} tilt={0} className="!shadow-none" />
                     <p className="m-0 min-w-0 flex-1 text-[0.94rem] font-semibold leading-snug">
-                      <Rich text={a.text} />
+                      <Rich text={`**${a.member.name}** ${a.kind === "warn" ? "was warned" : a.kind === "timeout" ? "was timed out" : a.kind === "kick" ? "was kicked" : a.kind === "ban" ? "was banned" : "was unbanned"} by **${a.mod.name}**`} />
                     </p>
                     <span className="shrink-0 pt-0.5 text-[0.78rem] font-bold tabular-nums text-ink-soft">{ago(a.ago)}</span>
-                  </motion.li>
-                );
-              })}
-            </ul>
+                  </li>
+                ))}
+              </ul>
+            )}
           </Panel>
         </Reveal>
 
         <Reveal className="lg:col-span-3">
           <Panel icon={ShieldWarningIcon} tint="sky" title="can pup do its job?" hint="a look at pup’s permissions in this server">
             <div className="mt-2">
-              <Health g={g} />
+              <Health />
             </div>
           </Panel>
         </Reveal>

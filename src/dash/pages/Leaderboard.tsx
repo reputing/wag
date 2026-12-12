@@ -7,8 +7,8 @@ import { Meter } from "@/dash/kit/charts";
 import { Callout, Chip, Panel } from "@/dash/kit/layout";
 import { RankCard } from "@/dash/kit/rank";
 import { toyPath } from "@/dash/nav";
-import { PREVIEW_USER, leaderboardFor, nf, type Ranked } from "@/dash/sample";
-import { useGuild, useToy } from "@/dash/store";
+import { nf } from "@/dash/format";
+import { useDash, useGuild, useLeaderboard, useToy, type Ranked } from "@/dash/store";
 import { cn } from "@/lib/utils";
 
 function Step({ r, place, delay }: { r: Ranked; place: 1 | 2 | 3; delay: number }) {
@@ -33,12 +33,14 @@ export default function Leaderboard() {
   const g = useGuild();
   const toy = useToy("levels");
   useDashTitle("leaderboard");
-  const rows = useMemo(() => leaderboardFor(g.id), [g.id]);
+  const d = useDash();
+  const board = useLeaderboard(g.id);
+  const rows = useMemo(() => board.rows ?? [], [board.rows]);
   const top = rows[0]?.xp ?? 1;
   const color = typeof toy.values.cardcolor === "string" ? toy.values.cardcolor : "#ff6b86";
   const fancy = toy.values.cardbg === true && g.plus;
-  const podium = rows.slice(0, 3);
-  const rest = rows.slice(3);
+  const podium = rows.length >= 3 ? rows.slice(0, 3) : [];
+  const rest = rows.length >= 3 ? rows.slice(3) : rows;
 
   return (
     <>
@@ -56,7 +58,7 @@ export default function Leaderboard() {
 
       {!toy.enabled && (
         <Callout tone="peach" className="mb-5">
-          <span className="font-extrabold">levels is switched off,</span> so nobody earns xp right now. these are sample ranks.{" "}
+          <span className="font-extrabold">levels is switched off,</span> so nobody earns xp right now.{" "}
           <button type="button" onClick={() => toy.setEnabled(true)} className="cursor-pointer border-0 bg-transparent p-0 font-extrabold text-ink underline decoration-[2.5px] underline-offset-4">
             switch it on
           </button>
@@ -66,7 +68,7 @@ export default function Leaderboard() {
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5">
           {podium.length === 3 && (
-            <Panel title="top three" hint="sample members" className="overflow-hidden pb-0 sm:pb-0">
+            <Panel title="top three" className="overflow-hidden pb-0 sm:pb-0">
               <ol className="m-0 mt-4 grid list-none grid-cols-3 items-end gap-2 p-0 sm:gap-4">
                 <Step r={podium[0]!} place={1} delay={0.1} />
                 <Step r={podium[1]!} place={2} delay={0.2} />
@@ -75,16 +77,21 @@ export default function Leaderboard() {
             </Panel>
           )}
 
-          <Panel title="everyone else" flush>
+          {rows.length === 0 && (
+            <Panel title={board.loading ? "fetching..." : board.failed ? "could not load the leaderboard" : "nobody has xp yet"}>
+              <p className="m-0 mt-2 text-[1rem] font-medium text-ink-soft">{board.loading || board.failed ? "try again in a moment." : "members earn xp by chatting and by spending time in voice. the first ranks show up here."}</p>
+            </Panel>
+          )}
+
+          <Panel title="everyone else" flush className={rest.length === 0 ? "hidden" : ""}>
             <ul className="m-0 mt-2 list-none p-0">
               {rest.map((r, i) => (
                 <li key={r.member.id} className={cn("m-0 grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5 px-5 py-3 sm:grid-cols-[2rem_minmax(0,1fr)_7rem_6rem] sm:px-7", i > 0 && "border-t-[3px] border-dotted border-line/20")}>
-                  <span className="text-center font-display text-[1.2rem] tabular-nums text-ink-soft">{i + 4}</span>
+                  <span className="text-center font-display text-[1.2rem] tabular-nums text-ink-soft">{i + 1 + podium.length}</span>
                   <span className="flex min-w-0 items-center gap-3">
                     <PersonAvatar name={r.member.name} tint={r.member.tint} size={36} />
                     <span className="min-w-0">
                       <span className="block truncate text-[1.02rem] font-extrabold leading-tight">{r.member.name}</span>
-                      <span className="block text-[0.8rem] font-bold tabular-nums text-ink-soft">{nf.format(r.messages)} messages</span>
                     </span>
                   </span>
                   <span className="col-start-2 flex items-center gap-3 sm:col-start-auto">
@@ -103,7 +110,7 @@ export default function Leaderboard() {
         <aside aria-label="rank card" className="xl:sticky xl:top-6 xl:self-start">
           <Panel title="the rank card" hint="what a member sees" className="!p-4 sm:!p-5">
             <div className="mt-3">
-              <RankCard name={PREVIEW_USER.name} tint={PREVIEW_USER.tint} color={color} {...(fancy ? { fancy: true } : {})} />
+              <RankCard name={d.user.name} tint={d.user.tint} color={color} {...(fancy ? { fancy: true } : {})} />
               <p className="m-0 mt-3 text-[0.88rem] font-medium text-ink-soft">
                 change the colour in{" "}
                 <Link to={toyPath(g.id, "levels")} className="font-extrabold text-ink underline decoration-[2.5px] underline-offset-4">

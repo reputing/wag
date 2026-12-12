@@ -10,8 +10,7 @@ import { RankCard } from "@/dash/kit/rank";
 import { EventsMatrix, RowsEditor } from "@/dash/kit/rows";
 import { DOC_FOR, dashPath, toyPath } from "@/dash/nav";
 import { SCHEMA, type FieldDef } from "@/dash/schema";
-import { PREVIEW_USER } from "@/dash/sample";
-import { useToy } from "@/dash/store";
+import { useDash, useToy } from "@/dash/store";
 import type { MessageValue, Values } from "@/dash/types";
 import { MODULES, MODULE_BY_ID } from "@/data/modules";
 import { MODULE_ICON } from "@/data/moduleIcons";
@@ -132,6 +131,7 @@ export default function Toy() {
 function ToyPage({ id }: { id: ModuleId }) {
   const m = MODULE_BY_ID[id]!;
   const toy = useToy(id);
+  const d = useDash();
   const schema = SCHEMA[id];
   useDashTitle(m.name);
   const at = MODULES.findIndex((x) => x.id === id);
@@ -189,9 +189,9 @@ function ToyPage({ id }: { id: ModuleId }) {
           <aside aria-label="rank card" className="xl:sticky xl:top-6 xl:self-start">
             <Panel title="rank card" hint="as members see it" className="!p-4 sm:!p-5">
               <div className="mt-2">
-                <RankCard name={PREVIEW_USER.name} tint={PREVIEW_USER.tint} color={str(toy.values.cardcolor, "#ff6b86")} {...(fancy ? { fancy: true } : {})} />
+                <RankCard name={d.user.name} tint={d.user.tint} color={str(toy.values.cardcolor, "#ff6b86")} {...(fancy ? { fancy: true } : {})} />
                 <p className="m-0 mt-3 flex items-center gap-2 text-[0.84rem] font-medium text-ink-soft">
-                  <PersonAvatar name="s" tint="butter" size={20} /> a sample member. the colour follows what you pick.
+                  <PersonAvatar name={d.user.name} tint={d.user.tint} size={20} /> that is you. the colour follows what you pick.
                 </p>
               </div>
             </Panel>

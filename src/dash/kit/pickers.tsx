@@ -2,10 +2,10 @@ import { useId, useMemo, useState, type ReactNode } from "react";
 import { Command } from "cmdk";
 import { Popover } from "radix-ui";
 import { CaretUpDownIcon, CheckIcon, FolderSimpleIcon, HashIcon, PlusIcon, SpeakerHighIcon, XIcon } from "@phosphor-icons/react";
-import { CHANNELS, CHANNEL_BY_ID, ROLES, ROLE_BY_ID } from "@/dash/sample";
+import { useGuildData } from "@/dash/store";
 import { field } from "@/dash/kit/controls";
 import { useRow } from "@/dash/kit/layout";
-import type { Channel, ChannelKind } from "@/dash/types";
+import type { Channel, ChannelKind, RoleItem } from "@/dash/types";
 import { cn } from "@/lib/utils";
 
 /* ---------------------------------------------------------------------------- shared bits */
@@ -30,7 +30,7 @@ function RoleDot({ color }: { color: string }) {
 
 /** how a picked channel or role reads inside a trigger or a chip */
 function ChannelLabel({ id }: { id: string }) {
-  const c = CHANNEL_BY_ID[id];
+  const c = useGuildData().channels.find((x) => x.id === id);
   return (
     <span className="inline-flex min-w-0 items-center gap-1.5">
       <ChannelGlyph kind={c?.kind ?? "text"} />
@@ -39,7 +39,7 @@ function ChannelLabel({ id }: { id: string }) {
   );
 }
 function RoleLabel({ id }: { id: string }) {
-  const r = ROLE_BY_ID[id];
+  const r = useGuildData().roles.find((x) => x.id === id);
   return (
     <span className="inline-flex min-w-0 items-center gap-1.5">
       <RoleDot color={r?.color ?? "#9aa5b1"} />
@@ -91,15 +91,17 @@ function PickList({ entries, selected, onPick, clearLabel, onClear, empty }: { e
   );
 }
 
-const channelEntries = (kinds?: readonly ChannelKind[]): Entry[] =>
-  CHANNELS.filter((c: Channel) => (kinds ? kinds.includes(c.kind) : c.kind !== "category")).map((c) => ({
-    id: c.id,
-    group: c.kind === "category" ? "categories" : (c.parent ?? "channels"),
-    search: c.name,
-    node: <ChannelLabel id={c.id} />,
-  }));
+const channelEntries = (all: readonly Channel[], kinds?: readonly ChannelKind[]): Entry[] =>
+  all
+    .filter((c: Channel) => (kinds ? kinds.includes(c.kind) : c.kind !== "category"))
+    .map((c) => ({
+      id: c.id,
+      group: c.kind === "category" ? "categories" : (all.find((x) => x.id === c.parent)?.name ?? "channels"),
+      search: c.name,
+      node: <ChannelLabel id={c.id} />,
+    }));
 
-const roleEntries = (): Entry[] => ROLES.map((r) => ({ id: r.id, group: "roles", search: r.name, node: <RoleLabel id={r.id} /> }));
+const roleEntries = (all: readonly RoleItem[]): Entry[] => all.map((r) => ({ id: r.id, group: "roles", search: r.name, node: <RoleLabel id={r.id} /> }));
 
 /* ---------------------------------------------------------------------------- one thing */
 
@@ -138,13 +140,15 @@ function SinglePicker({ value, onChange, placeholder, entries, clearable, label,
 }
 
 export function ChannelSelect({ value, onChange, kinds, clearable = true, placeholder, label }: { value: string; onChange: (v: string) => void; kinds?: readonly ChannelKind[]; clearable?: boolean; placeholder?: string; label?: string }) {
-  const entries = useMemo(() => channelEntries(kinds), [kinds]);
+  const { channels } = useGuildData();
+  const entries = useMemo(() => channelEntries(channels, kinds), [channels, kinds]);
   const fallback = kinds?.[0] === "category" ? "pick a category" : kinds?.[0] === "voice" ? "pick a voice channel" : "pick a channel";
   return <SinglePicker value={value} onChange={onChange} entries={entries} clearable={clearable} placeholder={placeholder ?? fallback} {...(label ? { ariaLabel: label } : {})} label={(id) => <ChannelLabel id={id} />} empty="no channel by that name." />;
 }
 
 export function RoleSelect({ value, onChange, clearable = true, placeholder, label }: { value: string; onChange: (v: string) => void; clearable?: boolean; placeholder?: string; label?: string }) {
-  const entries = useMemo(roleEntries, []);
+  const { roles } = useGuildData();
+  const entries = useMemo(() => roleEntries(roles), [roles]);
   return <SinglePicker value={value} onChange={onChange} entries={entries} clearable={clearable} placeholder={placeholder ?? "pick a role"} {...(label ? { ariaLabel: label } : {})} label={(id) => <RoleLabel id={id} />} empty="no role by that name." />;
 }
 
@@ -181,13 +185,15 @@ function MultiPicker({ value, onChange, entries, label, nameOf, addLabel, empty,
 }
 
 export function ChannelMulti({ value, onChange, kinds }: { value: string[]; onChange: (v: string[]) => void; kinds?: readonly ChannelKind[] }) {
-  const entries = useMemo(() => channelEntries(kinds), [kinds]);
-  return <MultiPicker value={value} onChange={onChange} entries={entries} label={(id) => <ChannelLabel id={id} />} nameOf={(id) => CHANNEL_BY_ID[id]?.name ?? id} addLabel="add channel" empty="no channel by that name." none="no channels picked" />;
+  const { channels } = useGuildData();
+  const entries = useMemo(() => channelEntries(channels, kinds), [channels, kinds]);
+  return <MultiPicker value={value} onChange={onChange} entries={entries} label={(id) => <ChannelLabel id={id} />} nameOf={(id) => channels.find((x) => x.id === id)?.name ?? id} addLabel="add channel" empty="no channel by that name." none="no channels picked" />;
 }
 
 export function RoleMulti({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
-  const entries = useMemo(roleEntries, []);
-  return <MultiPicker value={value} onChange={onChange} entries={entries} label={(id) => <RoleLabel id={id} />} nameOf={(id) => ROLE_BY_ID[id]?.name ?? id} addLabel="add role" empty="no role by that name." none="no roles picked" />;
+  const { roles } = useGuildData();
+  const entries = useMemo(() => roleEntries(roles), [roles]);
+  return <MultiPicker value={value} onChange={onChange} entries={entries} label={(id) => <RoleLabel id={id} />} nameOf={(id) => roles.find((x) => x.id === id)?.name ?? id} addLabel="add role" empty="no role by that name." none="no roles picked" />;
 }
 
 export { ChannelLabel, RoleLabel };

@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { GuildFrame, PickerFrame } from "@/dash/DashShell";
-import { DashProvider, GuildGate } from "@/dash/store";
+import { DashProvider, GuildGate, useDash } from "@/dash/store";
+import SignIn from "@/dash/pages/SignIn";
 import Cases from "@/dash/pages/Cases";
 import Leaderboard from "@/dash/pages/Leaderboard";
 import Overview from "@/dash/pages/Overview";
@@ -14,6 +15,23 @@ import Toys from "@/dash/pages/Toys";
 export default function DashApp() {
   return (
     <DashProvider>
+      <Gate />
+    </DashProvider>
+  );
+}
+
+function Gate() {
+  const { status } = useDash();
+  if (status !== "ready") {
+    return (
+      <Routes>
+        <Route element={<PickerFrame />}>
+          <Route path="*" element={<SignIn />} />
+        </Route>
+      </Routes>
+    );
+  }
+  return (
       <Routes>
         <Route element={<PickerFrame />}>
           <Route index element={<Picker />} />
@@ -36,6 +54,5 @@ export default function DashApp() {
           <Route path="*" element={<Navigate to="." replace />} />
         </Route>
       </Routes>
-    </DashProvider>
   );
 }

@@ -36,6 +36,8 @@ export async function saveSettings(guild: string, s: Settings): Promise<void> {
 
 /** read, change and save one guild's small settings bag */
 export async function setBit(guild: string, key: string, value: unknown): Promise<void> {
+  // read fresh, so a save from the dashboard a moment ago is not overwritten by a stale copy
+  cache.delete(guild);
   const s = await getSettings(guild);
   s.bits = { ...(s.bits ?? {}), [key]: value };
   await saveSettings(guild, s);

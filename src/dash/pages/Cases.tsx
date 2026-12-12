@@ -5,11 +5,10 @@ import { Button } from "@/components/ui/Button";
 import { PageHeader, PersonAvatar, useDashTitle } from "@/dash/DashShell";
 import { field } from "@/dash/kit/controls";
 import { Chip, Empty } from "@/dash/kit/layout";
-import { ago, casesFor } from "@/dash/sample";
-import { useGuild } from "@/dash/store";
-import type { CaseKind, SampleCase } from "@/dash/types";
+import { ago } from "@/dash/format";
+import { useCases, useGuild, type LiveCase } from "@/dash/store";
+import type { CaseKind } from "@/dash/types";
 import type { Tint } from "@/data/types";
-import { useToast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 const KIND: Record<CaseKind, { label: string; tint: Tint; icon: Icon }> = {
@@ -35,13 +34,13 @@ function KindChip({ kind }: { kind: CaseKind }) {
 
 export default function Cases() {
   const g = useGuild();
-  const { toast } = useToast();
   useDashTitle("cases");
-  const all = useMemo(() => casesFor(g.id), [g.id]);
+  const { cases, loading, failed } = useCases(g.id);
+  const all = useMemo(() => cases ?? [], [cases]);
   const [kind, setKind] = useState<CaseKind | "all">("all");
   const [q, setQ] = useState("");
   const [shown, setShown] = useState(PAGE);
-  const [open, setOpen] = useState<SampleCase | null>(null);
+  const [open, setOpen] = useState<LiveCase | null>(null);
 
   const counts = useMemo(() => {
     const c: Record<string, number> = { all: all.length };
@@ -55,7 +54,7 @@ export default function Cases() {
 
   return (
     <>
-      <PageHeader icon={GavelIcon} tint="pink" title="cases" sub="every warning, timeout, kick and ban pup has written down, newest first. sample cases for now." />
+      <PageHeader icon={GavelIcon} tint="pink" title="cases" sub="every warning, timeout, kick and ban pup has written down, newest first." />
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3.5">
         <label className="relative block">
@@ -106,8 +105,8 @@ export default function Cases() {
 
         {visible.length === 0 ? (
           <div className="p-6">
-            <Empty icon={MagnifyingGlassIcon} title="no cases like that.">
-              try a different word, or show every kind again.
+            <Empty icon={MagnifyingGlassIcon} title={loading ? "fetching cases..." : failed ? "could not load the cases." : all.length === 0 ? "no cases yet." : "no cases like that."}>
+              {all.length === 0 && !loading && !failed ? "when someone is warned, timed out, kicked or banned with pup, it shows up here." : "try a different word, or show every kind again."}
             </Empty>
           </div>
         ) : (
@@ -143,7 +142,7 @@ export default function Cases() {
           <Button onClick={() => setShown((n) => n + PAGE)}>show {Math.min(PAGE, rows.length - shown)} more</Button>
         </div>
       )}
-      <p className="m-0 mt-4 text-center text-[0.85rem] font-medium text-ink-soft">showing {visible.length} of {rows.length}. sample cases, written fresh for each server.</p>
+      <p className="m-0 mt-4 text-center text-[0.85rem] font-medium text-ink-soft">showing {visible.length} of {rows.length}, the latest 100.</p>
 
       <Dialog.Root open={open !== null} onOpenChange={(o) => !o && setOpen(null)}>
         <Dialog.Portal>
@@ -174,12 +173,6 @@ export default function Cases() {
                     </div>
                   ))}
                 </dl>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <Button onClick={() => toast("sample case, so nothing was changed.", "paw")}>edit the reason</Button>
-                  <Button tone="cherry" onClick={() => toast("sample case, so nothing was undone.", "paw")}>
-                    undo this
-                  </Button>
-                </div>
               </>
             )}
           </Dialog.Content>
