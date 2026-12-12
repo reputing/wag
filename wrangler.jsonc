@@ -26,7 +26,7 @@
   // keeps the bot container awake
   "triggers": { "crons": ["*/5 * * * *"] },
   // The always-on bot. Wrangler builds bot/Dockerfile on deploy, so this needs Docker running.
-  // "containers": [{ "class_name": "PupBot", "image": "./bot/Dockerfile", "max_instances": 1, "instance_type": "basic" }],
+  "containers": [{ "class_name": "PupBot", "image": "./bot/Dockerfile", "max_instances": 1, "instance_type": "basic" }],
   // Public settings. Setting DISCORD_CLIENT_ID is what turns every "fetch pup"
   // button on the site from "coming soon" into the real invite, no rebuild needed.
   // DISCORD_PERMISSIONS: 8 is Administrator, the usual ask for an all-purpose

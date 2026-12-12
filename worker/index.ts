@@ -108,6 +108,16 @@ async function internal(request: Request, env: Env, url: URL): Promise<Response>
   const [area, id] = parts;
   const m = request.method;
 
+  // wakes the bot container now instead of waiting for the five minute cron
+  if (area === "start" && m === "POST") {
+    try {
+      await getContainer(env.BOT).startAndWaitForPorts();
+      return json({ ok: true });
+    } catch (e) {
+      return json({ error: "start_failed", message: String(e) }, { status: 500 });
+    }
+  }
+
   if (area === "settings" && id) {
     if (m === "GET") {
       const row = await env.DB.prepare("SELECT json FROM guild_settings WHERE guild_id = ?").bind(id).first<{ json: string }>();
