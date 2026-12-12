@@ -16,15 +16,23 @@
     "not_found_handling": "single-page-application",
     // Static files are answered at the edge without running the Worker, which is
     // free and as fast as it gets. Only these paths wake the Worker up.
-    "run_worker_first": ["/api/*", "/invite", "/support"]
+    "run_worker_first": ["/api/*", "/invite", "/support", "/internal/*"]
   },
   "observability": { "enabled": true },
+  // pup's own database. The bot reaches it through the Worker's /internal routes.
+  "d1_databases": [{ "binding": "DB", "database_name": "pup", "database_id": "4160e823-1a90-4081-b059-9d29c07f6545", "migrations_dir": "migrations" }],
+  "durable_objects": { "bindings": [{ "name": "BOT", "class_name": "PupBot" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PupBot"] }],
+  // keeps the bot container awake
+  "triggers": { "crons": ["*/5 * * * *"] },
+  // The always-on bot. Wrangler builds bot/Dockerfile on deploy, so this needs Docker running.
+  // "containers": [{ "class_name": "PupBot", "image": "./bot/Dockerfile", "max_instances": 1, "instance_type": "basic" }],
   // Public settings. Setting DISCORD_CLIENT_ID is what turns every "fetch pup"
   // button on the site from "coming soon" into the real invite, no rebuild needed.
   // DISCORD_PERMISSIONS: 8 is Administrator, the usual ask for an all-purpose
   // moderation bot. Swap in an exact permission integer once the bot's needs are final.
   "vars": {
-    "DISCORD_CLIENT_ID": "",
+    "DISCORD_CLIENT_ID": "1581350186360508478",
     "DISCORD_PERMISSIONS": "8",
     "SUPPORT_INVITE": "",
     "BOT_PREFIX": ","

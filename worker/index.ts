@@ -7,8 +7,35 @@
 // DISCORD_CLIENT_ID and every "fetch pup" button on the site becomes the real
 // invite within a minute.
 
+import { Container, getContainer } from "@cloudflare/containers";
+
+/** The always-on bot. A container that stays up and holds pup's connection to Discord.
+ *  It reaches its data through this Worker's /internal routes, never through the database directly. */
+export class PupBot extends Container<Env> {
+  defaultPort = 8080;
+  sleepAfter = "24h";
+  enableInternet = true;
+  constructor(ctx: DurableObjectState<{}>, env: Env) {
+    super(ctx, env);
+    this.envVars = {
+      DISCORD_BOT_TOKEN: env.DISCORD_BOT_TOKEN ?? "",
+      BOT_INTERNAL_KEY: env.BOT_INTERNAL_KEY ?? "",
+      API_BASE: "https://wag.moe",
+      BOT_PREFIX: env.BOT_PREFIX ?? ",",
+      DISCORD_CLIENT_ID: env.DISCORD_CLIENT_ID ?? "",
+    };
+  }
+}
+
 export interface Env {
   ASSETS: Fetcher;
+  DB: D1Database;
+  BOT: DurableObjectNamespace<PupBot>;
+  /** secrets, set with `wrangler secret put` */
+  DISCORD_BOT_TOKEN?: string;
+  DISCORD_CLIENT_SECRET?: string;
+  /** shared with the bot container so only it can call /internal */
+  BOT_INTERNAL_KEY?: string;
   /** the bot's application id; empty until the bot exists */
   DISCORD_CLIENT_ID?: string;
   /** permission integer for the invite, 8 is Administrator */
@@ -64,7 +91,113 @@ function prefix(env: Env): string {
   return p && p.length <= 3 ? p : ",";
 }
 
+/** constant time compare, so the key cannot be guessed by timing */
+function sameKey(a: string, b: string): boolean {
+  if (!a || a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+
+/** what the bot container calls: settings, cases and a small key value store, all in D1 */
+async function internal(request: Request, env: Env, url: URL): Promise<Response> {
+  if (!sameKey(request.headers.get("x-pup-key") ?? "", env.BOT_INTERNAL_KEY ?? "")) {
+    return json({ error: "unauthorized" }, { status: 401 });
+  }
+  const parts = url.pathname.split("/").filter(Boolean).slice(1); // drop "internal"
+  const [area, id] = parts;
+  const m = request.method;
+
+  if (area === "settings" && id) {
+    if (m === "GET") {
+      const row = await env.DB.prepare("SELECT json FROM guild_settings WHERE guild_id = ?").bind(id).first<{ json: string }>();
+      return json({ settings: row ? JSON.parse(row.json) : null });
+    }
+    if (m === "PUT") {
+      const body = await request.text();
+      if (body.length > 200_000) return json({ error: "too_big" }, { status: 413 });
+      JSON.parse(body);
+      await env.DB.prepare("INSERT INTO guild_settings (guild_id, json, updated_at) VALUES (?1, ?2, ?3) ON CONFLICT(guild_id) DO UPDATE SET json = ?2, updated_at = ?3")
+        .bind(id, body, Date.now())
+        .run();
+      return json({ ok: true });
+    }
+  }
+
+  if (area === "cases") {
+    if (m === "POST") {
+      const c = (await request.json()) as { guild: string; kind: string; user: string; mod: string; reason?: string; length?: string };
+      const row = await env.DB.prepare("SELECT COALESCE(MAX(n), 0) + 1 AS n FROM cases WHERE guild_id = ?").bind(c.guild).first<{ n: number }>();
+      const n = row?.n ?? 1;
+      await env.DB.prepare("INSERT INTO cases (guild_id, n, kind, user_id, mod_id, reason, length, at) VALUES (?,?,?,?,?,?,?,?)")
+        .bind(c.guild, n, c.kind, c.user, c.mod, (c.reason ?? "").slice(0, 500), c.length ?? null, Date.now())
+        .run();
+      return json({ n });
+    }
+    if (m === "GET" && id) {
+      const user = url.searchParams.get("user");
+      const n = url.searchParams.get("n");
+      const q = n
+        ? env.DB.prepare("SELECT * FROM cases WHERE guild_id = ? AND n = ?").bind(id, Number(n))
+        : user
+          ? env.DB.prepare("SELECT * FROM cases WHERE guild_id = ? AND user_id = ? ORDER BY n DESC LIMIT 25").bind(id, user)
+          : env.DB.prepare("SELECT * FROM cases WHERE guild_id = ? ORDER BY n DESC LIMIT 25").bind(id);
+      const { results } = await q.all();
+      return json({ cases: results });
+    }
+  }
+
+  if (area === "kv") {
+    if (m === "GET" && !id) {
+      const prefix = url.searchParams.get("prefix") ?? "";
+      const before = Number(url.searchParams.get("before") ?? "9e15");
+      const { results } = await env.DB.prepare("SELECT k, v, at FROM kv WHERE k LIKE ? AND at <= ? ORDER BY at LIMIT 100")
+        .bind(`${prefix.replace(/[%_]/g, "")}%`, before)
+        .all();
+      return json({ items: results });
+    }
+    const key = decodeURIComponent(url.pathname.split("/").slice(3).join("/"));
+    if (key && m === "GET") {
+      const row = await env.DB.prepare("SELECT v FROM kv WHERE k = ?").bind(key).first<{ v: string }>();
+      return json({ value: row?.v ?? null });
+    }
+    if (key && m === "PUT") {
+      const b = (await request.json()) as { value: string; at?: number };
+      await env.DB.prepare("INSERT INTO kv (k, v, at) VALUES (?1, ?2, ?3) ON CONFLICT(k) DO UPDATE SET v = ?2, at = ?3")
+        .bind(key, String(b.value).slice(0, 8000), b.at ?? 0)
+        .run();
+      return json({ ok: true });
+    }
+    if (key && m === "DELETE") {
+      await env.DB.prepare("DELETE FROM kv WHERE k = ?").bind(key).run();
+      return json({ ok: true });
+    }
+  }
+
+  return json({ error: "not_found" }, { status: 404 });
+}
+
+/** how the status page reads the bot: its last heartbeat, saved by the bot every 30 seconds */
+async function botStatus(env: Env): Promise<{ state: "online" | "unknown" | "offline" | "prelaunch"; guilds?: number; ping?: number; seen?: number }> {
+  if (!inviteUrl(env)) return { state: "prelaunch" };
+  const row = await env.DB.prepare("SELECT v, at FROM kv WHERE k = 'heartbeat'").first<{ v: string; at: number }>();
+  if (!row) return { state: "unknown" };
+  const age = Date.now() - row.at;
+  const beat = JSON.parse(row.v) as { guilds?: number; ping?: number };
+  return { state: age < 90_000 ? "online" : age < 300_000 ? "unknown" : "offline", guilds: beat.guilds, ping: beat.ping, seen: row.at };
+}
+
 export default {
+  /** every five minutes: make sure the bot container is awake */
+  async scheduled(_event: ScheduledController, env: Env): Promise<void> {
+    if (!env.DISCORD_BOT_TOKEN) return;
+    try {
+      await getContainer(env.BOT).startAndWaitForPorts();
+    } catch (e) {
+      console.error("bot container did not start", e);
+    }
+  },
+
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     const { pathname } = url;
@@ -86,12 +219,18 @@ export default {
       );
     }
 
+    if (pathname.startsWith("/internal/")) {
+      return internal(request, env, url);
+    }
+
     if (pathname === "/api/status") {
+      const bot = await botStatus(env);
       return json(
         {
           site: "ok",
-          // there is no bot to ask yet; once there is, its heartbeat is read here
-          bot: inviteUrl(env) ? "unknown" : "prelaunch",
+          bot: bot.state,
+          guilds: bot.guilds,
+          ping: bot.ping,
           at: new Date().toISOString(),
         },
         { cache: "public, max-age=15, s-maxage=15" },
