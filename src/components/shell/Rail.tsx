@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObjec
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
 import { MagnifyingGlassIcon, PawPrintIcon, type Icon } from "@phosphor-icons/react";
-import { BrandMark } from "@/components/Mascot";
+import { BrandMark, hasMascot } from "@/components/Mascot";
 import { Flyout, FLY_WIDTH } from "@/components/shell/Flyouts";
 import { NAV, isMac, type NavId } from "@/components/shell/nav";
 import { useConfig } from "@/lib/config";
@@ -279,7 +279,7 @@ export function Rail() {
             </svg>
             {/* what you see is the badge plus its 3px drop, so lift it by half the drop to sit dead centre in the ring */}
             <span className="grid size-11 -translate-y-[1.5px] place-items-center rounded-full border-[3px] border-line bg-paper shadow-[0_3px_0_var(--line)]">
-              <BrandMark size={24} bare />
+              <BrandMark size={hasMascot("logo") ? 38 : 24} bare />
             </span>
           </span>
           <span

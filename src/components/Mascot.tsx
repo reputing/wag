@@ -20,7 +20,17 @@ export function hasMascot(slot: MascotSlot): boolean {
 export function BrandMark({ size = 44, className, bare = false }: { size?: number; className?: string; bare?: boolean }) {
   const src = mascot("logo");
   if (src) {
-    return <img src={src} alt="" width={size} height={size} className={cn("shrink-0 object-contain", className)} draggable={false} />;
+    // a round photo; inside a badge of the caller's own it fills the badge, on its own it gets an ink outline
+    return (
+      <img
+        src={src}
+        alt=""
+        width={size}
+        height={size}
+        className={cn("shrink-0 rounded-full object-cover", !bare && "border-[3px] border-line shadow-[0_3px_0_var(--line)]", className)}
+        draggable={false}
+      />
+    );
   }
   // inside a badge of the caller's own: just the paw, no second sticker
   if (bare) return <PawPrintIcon aria-hidden size={size} weight="fill" className={cn("shrink-0", className)} />;
