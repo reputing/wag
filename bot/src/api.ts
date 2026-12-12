@@ -81,3 +81,19 @@ export async function kvDel(key: string): Promise<void> {
 export async function kvList(prefix: string, before = 9e15): Promise<{ k: string; v: string; at: number }[]> {
   return (await call<{ items: { k: string; v: string; at: number }[] }>(`kv?prefix=${encodeURIComponent(prefix)}&before=${before}`)).items;
 }
+
+export async function xpAdd(guild: string, user: string, add: number, voice = false): Promise<number> {
+  return (await call<{ value: number }>("xp", { method: "POST", body: JSON.stringify({ guild, user, add, voice }) })).value;
+}
+export async function xpSet(guild: string, user: string, set: number): Promise<void> {
+  await call("xp", { method: "POST", body: JSON.stringify({ guild, user, set }) });
+}
+export async function xpGet(guild: string, user: string, kind: "xp" | "voice" = "xp"): Promise<{ value: number; rank: number }> {
+  return call(`xp/${guild}?user=${user}&kind=${kind}`);
+}
+export async function xpTop(guild: string, kind: "xp" | "voice" = "xp"): Promise<{ user_id: string; v: number }[]> {
+  return (await call<{ top: { user_id: string; v: number }[] }>(`xp/${guild}?kind=${kind}`)).top;
+}
+export async function xpReset(guild: string, user?: string): Promise<void> {
+  await call(`xp/${guild}${user ? `?user=${user}` : ""}`, { method: "DELETE" });
+}

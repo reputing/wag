@@ -1,4 +1,4 @@
-import type { Message, PermissionResolvable } from "discord.js";
+import type { Client, Message, PermissionResolvable } from "discord.js";
 import type { Settings } from "./api.js";
 
 export interface Ctx {
@@ -17,4 +17,12 @@ export interface Cmd {
   aliases?: string[];
   perms?: PermissionResolvable;
   run: (c: Ctx) => Promise<unknown>;
+}
+
+/** a toy: its commands, plus the gateway listeners and timers that make it work */
+export interface Toy {
+  commands: Cmd[];
+  register?: (client: Client) => void;
+  /** runs every 30 seconds */
+  tick?: (client: Client) => Promise<void>;
 }

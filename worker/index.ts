@@ -23,6 +23,7 @@ export class PupBot extends Container<Env> {
       API_BASE: "https://wag.moe",
       BOT_PREFIX: env.BOT_PREFIX ?? ",",
       DISCORD_CLIENT_ID: env.DISCORD_CLIENT_ID ?? "",
+      LASTFM_API_KEY: env.LASTFM_API_KEY ?? "",
     };
   }
 }
@@ -34,6 +35,8 @@ export interface Env {
   /** secrets, set with `wrangler secret put` */
   DISCORD_BOT_TOKEN?: string;
   DISCORD_CLIENT_SECRET?: string;
+  /** last.fm api key for the music commands; they say "not connected" without it */
+  LASTFM_API_KEY?: string;
   /** shared with the bot container so only it can call /internal */
   BOT_INTERNAL_KEY?: string;
   /** the bot's application id; empty until the bot exists */
@@ -154,6 +157,38 @@ async function internal(request: Request, env: Env, url: URL): Promise<Response>
           : env.DB.prepare("SELECT * FROM cases WHERE guild_id = ? ORDER BY n DESC LIMIT 25").bind(id);
       const { results } = await q.all();
       return json({ cases: results });
+    }
+  }
+
+  if (area === "xp") {
+    if (m === "POST") {
+      const b = (await request.json()) as { guild: string; user: string; add?: number; set?: number; voice?: boolean };
+      const col = b.voice ? "voice" : "xp";
+      if (typeof b.set === "number") {
+        await env.DB.prepare(`INSERT INTO levels (guild_id, user_id, ${col}) VALUES (?1, ?2, ?3) ON CONFLICT(guild_id, user_id) DO UPDATE SET ${col} = ?3`).bind(b.guild, b.user, Math.max(0, b.set)).run();
+        return json({ value: Math.max(0, b.set) });
+      }
+      const add = Math.trunc(b.add ?? 0);
+      const row = await env.DB.prepare(`INSERT INTO levels (guild_id, user_id, ${col}) VALUES (?1, ?2, ?3) ON CONFLICT(guild_id, user_id) DO UPDATE SET ${col} = ${col} + ?3 RETURNING ${col} AS v`).bind(b.guild, b.user, add).first<{ v: number }>();
+      return json({ value: row?.v ?? 0 });
+    }
+    if (m === "GET" && id) {
+      const user = url.searchParams.get("user");
+      const col = url.searchParams.get("kind") === "voice" ? "voice" : "xp";
+      if (user) {
+        const me = await env.DB.prepare(`SELECT ${col} AS v FROM levels WHERE guild_id = ? AND user_id = ?`).bind(id, user).first<{ v: number }>();
+        const v = me?.v ?? 0;
+        const rank = await env.DB.prepare(`SELECT COUNT(*) + 1 AS r FROM levels WHERE guild_id = ? AND ${col} > ?`).bind(id, v).first<{ r: number }>();
+        return json({ value: v, rank: rank?.r ?? 1 });
+      }
+      const { results } = await env.DB.prepare(`SELECT user_id, ${col} AS v FROM levels WHERE guild_id = ? AND ${col} > 0 ORDER BY ${col} DESC LIMIT 10`).bind(id).all();
+      return json({ top: results });
+    }
+    if (m === "DELETE" && id) {
+      const user = url.searchParams.get("user");
+      if (user) await env.DB.prepare("DELETE FROM levels WHERE guild_id = ? AND user_id = ?").bind(id, user).run();
+      else await env.DB.prepare("DELETE FROM levels WHERE guild_id = ?").bind(id).run();
+      return json({ ok: true });
     }
   }
 

@@ -53,3 +53,15 @@ export function ts(ms: number, style: "R" | "f" | "D" = "R"): string {
 export function clip(text: string, n: number): string {
   return text.length > n ? `${text.slice(0, n - 1)}...` : text;
 }
+
+/** "on" / "off" into true / false, anything else null */
+export function onOff(arg: string | undefined): boolean | null {
+  const a = (arg ?? "").toLowerCase();
+  return a === "on" ? true : a === "off" ? false : null;
+}
+
+export function xid(arg: string | undefined): string | null {
+  return idFrom(arg);
+}
+
+export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

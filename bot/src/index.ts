@@ -1,12 +1,23 @@
 import http from "node:http";
 import { Client, GatewayIntentBits, Partials, PermissionsBitField, type Message } from "discord.js";
-import { getSettings, kvDel, kvGet, kvList, kvSet } from "./api.js";
-import { editSnipes, logging, remember } from "./commands/community.js";
+import { bit, getSettings, kvDel, kvGet, kvList, kvSet } from "./api.js";
+import { editSnipes, remember } from "./commands/community.js";
+import { feeds } from "./commands/feeds.js";
+import { howl } from "./commands/howl.js";
+import { levels } from "./commands/levels.js";
+import { logs } from "./commands/logs.js";
 import { moderation } from "./commands/moderation.js";
-import { utility } from "./commands/utility.js";
+import { music } from "./commands/music.js";
+import { play } from "./commands/play.js";
+import { roles } from "./commands/roles.js";
+import { security } from "./commands/security.js";
+import { tickets } from "./commands/tickets.js";
+import { tricks } from "./commands/tricks.js";
+import { utilityToy } from "./commands/utility.js";
+import { voice } from "./commands/voice.js";
 import { onJoin, onLeave, welcome } from "./commands/welcome.js";
 import { logTo } from "./logging.js";
-import type { Cmd } from "./types.js";
+import type { Cmd, Toy } from "./types.js";
 import { embed } from "./util.js";
 
 const token = process.env.DISCORD_BOT_TOKEN;
@@ -16,7 +27,8 @@ const DEFAULT_PREFIX = process.env.BOT_PREFIX || ",";
 // the container wants something to answer on its port
 http.createServer((_, res) => res.end("pup ok")).listen(8080);
 
-const commands: Cmd[] = [...moderation, ...logging, ...welcome, ...utility];
+const toys: Toy[] = [{ commands: moderation }, { commands: welcome }, security, roles, tickets, levels, play, howl, feeds, music, voice, tricks, logs, utilityToy];
+const commands: Cmd[] = toys.flatMap((t) => t.commands);
 const byName = new Map<string, Cmd>();
 for (const c of commands) {
   byName.set(c.name, c);
@@ -61,7 +73,11 @@ client.on("messageCreate", async (msg: Message) => {
 
     const prefix = settings.general?.prefix || DEFAULT_PREFIX;
     if (!msg.content.startsWith(prefix)) return;
-    const hit = match(msg.content.slice(prefix.length));
+    let line = msg.content.slice(prefix.length);
+    // a server's own aliases run the command they point at
+    const al = bit<Record<string, string>>(settings, "aliases", {})[line.trim().split(/\s+/)[0]?.toLowerCase() ?? ""];
+    if (al) line = `${al} ${line.trim().split(/\s+/).slice(1).join(" ")}`;
+    const hit = match(line);
     if (!hit) return;
     const { cmd, rest } = hit;
     if (settings.modules?.[cmd.module]?.enabled === false) return;
@@ -114,7 +130,10 @@ async function tick(): Promise<void> {
   } catch (e) {
     console.error("tick failed", e);
   }
+  for (const t of toys) await t.tick?.(client).catch((e) => console.error("toy tick failed", e));
 }
+
+for (const t of toys) t.register?.(client);
 
 client.once("clientReady", () => {
   console.log(`pup is up as ${client.user?.tag}`);

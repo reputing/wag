@@ -1,5 +1,6 @@
 import { kvSet } from "../api.js";
-import type { Cmd } from "../types.js";
+import { PermissionFlagsBits } from "discord.js";
+import type { Cmd, Toy } from "../types.js";
 import { embed, humanDuration, idFrom, memberOrSelf, parseDuration, ts } from "../util.js";
 
 const M = "utility";
@@ -119,4 +120,38 @@ export const utility: Cmd[] = [
     name: "help", module: M,
     run: (c) => c.msg.reply(`everything pup can do lives at https://wag.moe/commands . the prefix here is \`${c.prefix}\`.`),
   },
+  {
+    name: "weather", module: M,
+    run: async (c) => {
+      if (!c.rest) return c.msg.reply("which city?");
+      const j = (await fetch(`https://wttr.in/${encodeURIComponent(c.rest)}?format=j1`).then((r) => (r.ok ? r.json() : null)).catch(() => null)) as { current_condition?: { temp_C: string; FeelsLikeC: string; humidity: string; weatherDesc: { value: string }[]; windspeedKmph: string }[]; nearest_area?: { areaName: { value: string }[]; country: { value: string }[] }[] } | null;
+      const w = j?.current_condition?.[0];
+      if (!w) return c.msg.reply("i could not find that place.");
+      const a = j?.nearest_area?.[0];
+      return c.msg.reply({ embeds: [embed(`${a?.areaName[0]?.value ?? c.rest}, ${a?.country[0]?.value ?? ""}`, `${w.weatherDesc[0]?.value}\n${w.temp_C}°C, feels like ${w.FeelsLikeC}°C\nhumidity ${w.humidity}%, wind ${w.windspeedKmph} km/h`)] });
+    },
+  },
+  {
+    name: "translate", module: M,
+    run: async (c) => {
+      const [lang, ...t] = c.args;
+      const text = t.join(" ");
+      if (!lang || !text) return c.msg.reply("`translate language text`, like `translate es good morning` (use a language code).");
+      const j = (await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(lang)}&dt=t&q=${encodeURIComponent(text)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null)) as [[string, string][]] | null;
+      const out = j?.[0]?.map((x) => x[0]).join("");
+      return c.msg.reply(out ? { embeds: [embed(`to ${lang}`, out)] } : "that did not work. check the language code.");
+    },
+  },
+  {
+    name: "emoji add", module: M, perms: PermissionFlagsBits.ManageGuildExpressions,
+    run: async (c) => {
+      const name = c.args[0];
+      const link = c.args[1] ?? c.msg.attachments.first()?.url;
+      if (!name || !link) return c.msg.reply("`emoji add name link`, or attach an image.");
+      const e = await c.msg.guild.emojis.create({ attachment: link, name }).catch(() => null);
+      return c.msg.reply(e ? `added ${e}.` : "discord did not accept that image.");
+    },
+  },
 ];
+
+export const utilityToy: Toy = { commands: utility };
