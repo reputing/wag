@@ -1,5 +1,5 @@
 import http from "node:http";
-import { Client, GatewayIntentBits, Partials, PermissionsBitField, type Message } from "discord.js";
+import { Client, Events, GatewayIntentBits, Partials, PermissionsBitField, type Message } from "discord.js";
 import { bit, getSettings, kvDel, kvGet, kvList, kvSet } from "./api.js";
 import { editSnipes, remember } from "./commands/community.js";
 import { feeds } from "./commands/feeds.js";
@@ -19,7 +19,11 @@ import { onJoin, onLeave, welcome } from "./commands/welcome.js";
 import { logTo } from "./logging.js";
 import type { Cmd, Toy } from "./types.js";
 import { embed } from "./util.js";
+import { fakeMessage, registerSlash, resolveSlash } from "./slash.js";
+import { installV2 } from "./v2.js";
 import { ALWAYS, TOY_NAMES, registry } from "./registry.js";
+
+installV2();
 
 const token = process.env.DISCORD_BOT_TOKEN;
 if (!token) throw new Error("DISCORD_BOT_TOKEN is not set");
@@ -140,8 +144,46 @@ async function tick(): Promise<void> {
 
 for (const t of toys) t.register?.(client);
 
+client.on(Events.InteractionCreate, async (i) => {
+  if (!i.isChatInputCommand()) return;
+  try {
+    if (!i.inCachedGuild()) {
+      await i.reply({ content: "slash commands work inside a server.", ephemeral: true });
+      return;
+    }
+    const hit = resolveSlash(i, byName);
+    if (!hit) {
+      await i.reply({ content: "i don't know that one yet.", ephemeral: true });
+      return;
+    }
+    const { cmd, rest } = hit;
+    const settings = await getSettings(i.guildId);
+    const prefix = settings.general?.prefix || DEFAULT_PREFIX;
+    if (settings.modules?.[cmd.module]?.enabled === false && !ALWAYS.has(cmd.name)) {
+      await i.reply({ content: `${TOY_NAMES[cmd.module] ?? cmd.module} is switched off here. turn it on in the dashboard: https://wag.moe/dashboard/${i.guildId}/toys/${cmd.module}`, ephemeral: true });
+      return;
+    }
+    if (cmd.perms && !i.memberPermissions?.has(cmd.perms)) {
+      const need = new PermissionsBitField(cmd.perms as bigint).toArray().join(", ");
+      await i.reply({ content: `you need ${need} for that.`, ephemeral: true });
+      return;
+    }
+    await i.deferReply();
+    const msg = fakeMessage(i, `${prefix}${cmd.name} ${rest}`);
+    await cmd.run({ msg, args: rest.split(/\s+/).filter(Boolean), rest, settings, prefix });
+    // a command that said nothing still owes the slash a reply
+    if (i.deferred && !i.replied) await i.editReply("done.").catch(() => null);
+  } catch (e) {
+    console.error("slash failed", e);
+    const body = { content: "something tripped me up. try again in a moment." };
+    if (i.deferred || i.replied) await i.editReply(body).catch(() => null);
+    else await i.reply(body).catch(() => null);
+  }
+});
+
 client.once("clientReady", () => {
   console.log(`pup is up as ${client.user?.tag}`);
+  registerSlash(client, commands).catch((e) => console.error("slash register failed", e));
   void tick();
   setInterval(() => void tick(), 30_000);
 });

@@ -1,0 +1,642 @@
+{
+ "ban": {
+  "args": "@user [reason]",
+  "summary": "ban a member and sweep their recent messages if you like"
+ },
+ "unban": {
+  "args": "user_id [reason]",
+  "summary": "lift a ban by user id"
+ },
+ "kick": {
+  "args": "@user [reason]",
+  "summary": "show a member the door"
+ },
+ "timeout": {
+  "args": "@user 10m [reason]",
+  "summary": "put someone in the doghouse for a while"
+ },
+ "untimeout": {
+  "args": "@user",
+  "summary": "let someone out of the doghouse early"
+ },
+ "warn": {
+  "args": "@user reason",
+  "summary": "add a warning to someone’s record"
+ },
+ "warnings": {
+  "args": "[@user]",
+  "summary": "see a member’s warnings"
+ },
+ "purge": {
+  "args": "amount [@user]",
+  "summary": "bulk delete recent messages, from everyone or just one person"
+ },
+ "slowmode": {
+  "args": "5s",
+  "summary": "set how often people can talk in a channel"
+ },
+ "lock": {
+  "args": "[#channel]",
+  "summary": "stop everyone but staff from talking"
+ },
+ "unlock": {
+  "args": "[#channel]",
+  "summary": "open a locked channel again"
+ },
+ "nick": {
+  "args": "@user new name",
+  "summary": "change someone’s nickname"
+ },
+ "case": {
+  "args": "number",
+  "summary": "look up a moderation case"
+ },
+ "modlogs": {
+  "args": "@user",
+  "summary": "full moderation history for a member"
+ },
+ "note": {
+  "args": "@user text",
+  "summary": "leave a private staff note on a member"
+ },
+ "antinuke": {
+  "args": "on | off | status",
+  "summary": "guard against mass bans, kicks and channel deletes"
+ },
+ "antinuke whitelist": {
+  "args": "@user",
+  "summary": "trust a member so antinuke leaves them alone"
+ },
+ "antiraid": {
+  "args": "on | off | threshold 10/10s",
+  "summary": "lock down automatically when too many accounts join at once"
+ },
+ "joingate": {
+  "args": "7d",
+  "summary": "turn away accounts younger than a set age"
+ },
+ "verify setup": {
+  "args": "",
+  "summary": "add button verification for new members"
+ },
+ "quarantine": {
+  "args": "@user [reason]",
+  "summary": "park a member with no roles while staff decide"
+ },
+ "unquarantine": {
+  "args": "@user",
+  "summary": "give a quarantined member their roles back"
+ },
+ "lockdown": {
+  "args": "start | end",
+  "summary": "lock every channel in an emergency"
+ },
+ "antiinvite": {
+  "args": "on | off",
+  "summary": "delete invite links to other servers"
+ },
+ "antispam": {
+  "args": "on | off",
+  "summary": "stop floods of messages before they start"
+ },
+ "filter add": {
+  "args": "word",
+  "summary": "block a word or phrase"
+ },
+ "filter links": {
+  "args": "on | off | allow domain",
+  "summary": "control which links are allowed"
+ },
+ "maxmentions": {
+  "args": "5",
+  "summary": "limit how many mentions one message can have"
+ },
+ "altcheck": {
+  "args": "@user",
+  "summary": "check a new member for signs of an alt account"
+ },
+ "logs setup": {
+  "args": "",
+  "summary": "pick a channel for each kind of log"
+ },
+ "logs set": {
+  "args": "messages #channel",
+  "summary": "choose where one kind of log goes"
+ },
+ "logs ignore": {
+  "args": "#channel",
+  "summary": "stop logging a channel or a member"
+ },
+ "logs list": {
+  "args": "",
+  "summary": "see every log and where it goes"
+ },
+ "snipe": {
+  "args": "",
+  "summary": "show the last deleted message in this channel"
+ },
+ "editsnipe": {
+  "args": "",
+  "summary": "show the last edited message"
+ },
+ "clearsnipes": {
+  "args": "",
+  "summary": "wipe saved snipes for this channel"
+ },
+ "modlog": {
+  "args": "#channel",
+  "summary": "set the moderation log channel"
+ },
+ "joinlog": {
+  "args": "#channel",
+  "summary": "log joins and leaves"
+ },
+ "voicelog": {
+  "args": "#channel",
+  "summary": "log voice channel activity"
+ },
+ "welcome setup": {
+  "args": "",
+  "summary": "build a welcome message with the embed builder"
+ },
+ "welcome test": {
+  "args": "",
+  "summary": "preview your welcome message"
+ },
+ "welcome variables": {
+  "args": "",
+  "summary": "list the placeholders you can use"
+ },
+ "goodbye setup": {
+  "args": "",
+  "summary": "say goodbye nicely when someone leaves"
+ },
+ "boostmsg setup": {
+  "args": "",
+  "summary": "thank people who boost the server"
+ },
+ "autorole add": {
+  "args": "@role",
+  "summary": "give a role to everyone who joins"
+ },
+ "autorole remove": {
+  "args": "@role",
+  "summary": "stop giving a role on join"
+ },
+ "autorole bots": {
+  "args": "@role",
+  "summary": "a separate role for bots that join"
+ },
+ "joindm": {
+  "args": "message",
+  "summary": "send new members a direct message"
+ },
+ "reactionrole add": {
+  "args": "#channel message_id :emoji: @role",
+  "summary": "give a role when someone reacts"
+ },
+ "buttonrole add": {
+  "args": "message_id @role label",
+  "summary": "give a role when someone presses a button"
+ },
+ "rolemenu create": {
+  "args": "",
+  "summary": "make a dropdown role menu"
+ },
+ "role": {
+  "args": "@user @role",
+  "summary": "add or remove a role from someone"
+ },
+ "temprole": {
+  "args": "@user @role 1d",
+  "summary": "give a role that expires on its own"
+ },
+ "stickyrole": {
+  "args": "@role",
+  "summary": "keep a role on someone who leaves and comes back"
+ },
+ "selfrole add": {
+  "args": "@role",
+  "summary": "let members take a role themselves"
+ },
+ "iam": {
+  "args": "role",
+  "summary": "take a self role"
+ },
+ "iamnot": {
+  "args": "role",
+  "summary": "drop a self role"
+ },
+ "roles": {
+  "args": "",
+  "summary": "list the roles in this server"
+ },
+ "ticket setup": {
+  "args": "",
+  "summary": "make a ticket panel in a few clicks"
+ },
+ "ticket panel": {
+  "args": "#channel",
+  "summary": "post the panel in a channel"
+ },
+ "ticket close": {
+  "args": "[reason]",
+  "summary": "close the ticket you are in"
+ },
+ "ticket add": {
+  "args": "@user",
+  "summary": "let someone into this ticket"
+ },
+ "ticket remove": {
+  "args": "@user",
+  "summary": "take someone out of this ticket"
+ },
+ "ticket claim": {
+  "args": "",
+  "summary": "take this ticket as yours"
+ },
+ "ticket rename": {
+  "args": "name",
+  "summary": "rename this ticket"
+ },
+ "ticket transcript": {
+  "args": "",
+  "summary": "save a transcript of this ticket"
+ },
+ "ticket priority": {
+  "args": "low | normal | high",
+  "summary": "mark a ticket low, normal or high"
+ },
+ "ticket staff": {
+  "args": "@role",
+  "summary": "choose which roles can see tickets"
+ },
+ "rank": {
+  "args": "[@user]",
+  "summary": "show your rank card"
+ },
+ "leaderboard": {
+  "args": "[voice]",
+  "summary": "top members by xp"
+ },
+ "levels": {
+  "args": "on | off",
+  "summary": "turn leveling on or off"
+ },
+ "levelroles add": {
+  "args": "10 @role",
+  "summary": "give a role when someone reaches a level"
+ },
+ "levelmsg": {
+  "args": "message",
+  "summary": "set the level up message"
+ },
+ "setlevel": {
+  "args": "@user 12",
+  "summary": "set someone’s level"
+ },
+ "xpignore": {
+  "args": "#channel",
+  "summary": "ignore a channel for xp"
+ },
+ "xpboost": {
+  "args": "2x 1h",
+  "summary": "boost xp for everyone for a while"
+ },
+ "rankcard": {
+  "args": "style",
+  "summary": "customise your rank card with your own background"
+ },
+ "resetxp": {
+  "args": "@user | all",
+  "summary": "reset one member or everyone"
+ },
+ "daily": {
+  "args": "",
+  "summary": "claim your daily bones"
+ },
+ "balance": {
+  "args": "[@user]",
+  "summary": "check how many bones you have"
+ },
+ "give": {
+  "args": "@user amount",
+  "summary": "share your bones"
+ },
+ "coinflip": {
+  "args": "amount heads | tails",
+  "summary": "heads or tails for bones"
+ },
+ "slots": {
+  "args": "amount",
+  "summary": "pull the lever"
+ },
+ "blackjack": {
+  "args": "amount",
+  "summary": "twenty one against pup"
+ },
+ "fetch": {
+  "args": "",
+  "summary": "play fetch and earn a few bones"
+ },
+ "pat": {
+  "args": "@user",
+  "summary": "pat someone"
+ },
+ "boop": {
+  "args": "@user",
+  "summary": "boop someone’s snoot"
+ },
+ "hug": {
+  "args": "@user",
+  "summary": "hug someone"
+ },
+ "8ball": {
+  "args": "question",
+  "summary": "ask the magic ball"
+ },
+ "ship": {
+  "args": "@user @user",
+  "summary": "check how well two people match"
+ },
+ "trivia": {
+  "args": "[category]",
+  "summary": "a quick question for the channel"
+ },
+ "tictactoe": {
+  "args": "@user",
+  "summary": "challenge someone to a game"
+ },
+ "starboard setup": {
+  "args": "#channel 3",
+  "summary": "pin the best messages to their own channel"
+ },
+ "poll": {
+  "args": "\"question\" option | option",
+  "summary": "ask the server a question"
+ },
+ "giveaway start": {
+  "args": "1h 1 prize",
+  "summary": "start a giveaway"
+ },
+ "giveaway end": {
+  "args": "message_id",
+  "summary": "end a giveaway early"
+ },
+ "giveaway reroll": {
+  "args": "message_id",
+  "summary": "pick another winner"
+ },
+ "suggest": {
+  "args": "idea",
+  "summary": "post a suggestion for the server"
+ },
+ "suggestions setup": {
+  "args": "#channel",
+  "summary": "choose the suggestions channel"
+ },
+ "counter add": {
+  "args": "members | boosts | bots",
+  "summary": "make a live counter channel"
+ },
+ "birthday set": {
+  "args": "12/24",
+  "summary": "tell pup your birthday"
+ },
+ "birthdays": {
+  "args": "",
+  "summary": "see whose birthday is next"
+ },
+ "sticky": {
+  "args": "message",
+  "summary": "keep a message at the bottom of a channel"
+ },
+ "twitch add": {
+  "args": "name #channel",
+  "summary": "announce when a streamer goes live"
+ },
+ "youtube add": {
+  "args": "channel #channel",
+  "summary": "announce new videos"
+ },
+ "tiktok add": {
+  "args": "name #channel",
+  "summary": "announce new tiktoks"
+ },
+ "reddit add": {
+  "args": "r/name #channel",
+  "summary": "post new threads from a subreddit"
+ },
+ "bluesky add": {
+  "args": "handle #channel",
+  "summary": "follow an account"
+ },
+ "x add": {
+  "args": "handle #channel",
+  "summary": "follow an account"
+ },
+ "instagram add": {
+  "args": "name #channel",
+  "summary": "announce new posts"
+ },
+ "feeds list": {
+  "args": "",
+  "summary": "see everything pup is watching"
+ },
+ "feeds remove": {
+  "args": "id",
+  "summary": "stop watching something"
+ },
+ "feeds message": {
+  "args": "feed message",
+  "summary": "customise the alert message"
+ },
+ "lastfm set": {
+  "args": "username",
+  "summary": "link your last.fm account"
+ },
+ "lastfm unlink": {
+  "args": "",
+  "summary": "unlink your last.fm account"
+ },
+ "np": {
+  "args": "",
+  "summary": "show what you are listening to right now"
+ },
+ "recent": {
+  "args": "",
+  "summary": "your latest scrobbles"
+ },
+ "topartists": {
+  "args": "[7d | 1m | 12m | all]",
+  "summary": "your top artists"
+ },
+ "toptracks": {
+  "args": "[7d | 1m | 12m | all]",
+  "summary": "your top tracks"
+ },
+ "topalbums": {
+  "args": "[7d | 1m | 12m | all]",
+  "summary": "your top albums"
+ },
+ "chart": {
+  "args": "3x3 [period]",
+  "summary": "a collage of your top albums"
+ },
+ "whoknows": {
+  "args": "[artist]",
+  "summary": "who in this server loves an artist"
+ },
+ "taste": {
+  "args": "@user",
+  "summary": "compare music taste with someone"
+ },
+ "voicemaster setup": {
+  "args": "",
+  "summary": "make a join to create channel"
+ },
+ "vc lock": {
+  "args": "",
+  "summary": "lock your voice channel"
+ },
+ "vc unlock": {
+  "args": "",
+  "summary": "unlock your voice channel"
+ },
+ "vc limit": {
+  "args": "5",
+  "summary": "set a user limit"
+ },
+ "vc rename": {
+  "args": "name",
+  "summary": "rename your channel"
+ },
+ "vc claim": {
+  "args": "",
+  "summary": "take over a channel whose owner left"
+ },
+ "vc transfer": {
+  "args": "@user",
+  "summary": "hand your channel to someone"
+ },
+ "vc hide": {
+  "args": "",
+  "summary": "hide your channel from everyone else"
+ },
+ "vc reveal": {
+  "args": "",
+  "summary": "show your channel again"
+ },
+ "vc invite": {
+  "args": "@user",
+  "summary": "invite someone to your private channel"
+ },
+ "vc kick": {
+  "args": "@user",
+  "summary": "remove someone from your channel"
+ },
+ "embed": {
+  "args": "",
+  "summary": "build an embed with a live preview"
+ },
+ "embed send": {
+  "args": "name #channel",
+  "summary": "send a saved embed to a channel"
+ },
+ "autoresponder add": {
+  "args": "trigger | reply",
+  "summary": "reply when someone says a trigger"
+ },
+ "autoresponder list": {
+  "args": "",
+  "summary": "see every autoresponder"
+ },
+ "customcommand add": {
+  "args": "name reply",
+  "summary": "make your own command"
+ },
+ "alias add": {
+  "args": "command alias",
+  "summary": "give a command a nickname"
+ },
+ "schedule add": {
+  "args": "1d #channel text",
+  "summary": "send a message later or on repeat"
+ },
+ "prefix": {
+  "args": "[new prefix]",
+  "summary": "change the text prefix for this server"
+ },
+ "variables": {
+  "args": "",
+  "summary": "see the placeholders you can use in messages"
+ },
+ "tag": {
+  "args": "name",
+  "summary": "save and recall a snippet"
+ },
+ "reskin": {
+  "args": "name | avatar",
+  "summary": "give pup your own name and avatar in this server"
+ },
+ "userinfo": {
+  "args": "[@user]",
+  "summary": "everything about a member"
+ },
+ "serverinfo": {
+  "args": "",
+  "summary": "about this server"
+ },
+ "avatar": {
+  "args": "[@user]",
+  "summary": "show someone’s avatar"
+ },
+ "banner": {
+  "args": "[@user]",
+  "summary": "show someone’s banner"
+ },
+ "roleinfo": {
+  "args": "@role",
+  "summary": "about a role"
+ },
+ "channelinfo": {
+  "args": "[#channel]",
+  "summary": "about a channel"
+ },
+ "weather": {
+  "args": "city",
+  "summary": "the weather somewhere"
+ },
+ "translate": {
+  "args": "language text",
+  "summary": "translate some text"
+ },
+ "color": {
+  "args": "#ff6b86",
+  "summary": "preview a hex color"
+ },
+ "remind": {
+  "args": "1h text",
+  "summary": "remind you about something later"
+ },
+ "afk": {
+  "args": "[reason]",
+  "summary": "tell people you are away"
+ },
+ "emoji add": {
+  "args": "name link",
+  "summary": "add an emoji from an image or link"
+ },
+ "ping": {
+  "args": "",
+  "summary": "check how fast pup is"
+ },
+ "invite": {
+  "args": "",
+  "summary": "get the link to add pup"
+ },
+ "help": {
+  "args": "[command]",
+  "summary": "browse commands or look one up"
+ }
+}
