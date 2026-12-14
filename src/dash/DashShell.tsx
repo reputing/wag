@@ -11,6 +11,7 @@ import {
   DotsThreeOutlineIcon,
   FloppyDiskIcon,
   HouseLineIcon,
+  GearSixIcon,
   MagnifyingGlassIcon,
   MoonIcon,
   PlusIcon,
@@ -24,6 +25,7 @@ import { Sky } from "@/components/shell/Sky";
 import { Button } from "@/components/ui/Button";
 import { Glyph } from "@/components/ui/Glyph";
 import { Chip } from "@/dash/kit/layout";
+import { SCHEMA } from "@/dash/schema";
 import { LOOK_AFTER, SERVER_PAGES, dashPath, toyPath } from "@/dash/nav";
 import { isMac } from "@/components/shell/nav";
 import { useDash, useGuild } from "@/dash/store";
@@ -424,6 +426,18 @@ function DashPalette({ g }: { g: SampleGuild }) {
     window.setTimeout(() => nav(to), 40);
   };
   const pages = useMemo(() => [...LOOK_AFTER, ...SERVER_PAGES], []);
+  // every setting, so "prefix" or "mod log" finds the page it lives on
+  const settings = useMemo(() => {
+    const out: { key: string; label: string; where: string; to: string; words: string }[] = [
+      { key: "general-prefix", label: "text command prefix", where: "settings", to: dashPath(g.id, "settings"), words: "prefix command symbol character change" },
+      { key: "general-slash", label: "slash commands", where: "settings", to: dashPath(g.id, "settings"), words: "slash commands" },
+      { key: "general-language", label: "language", where: "settings", to: dashPath(g.id, "settings"), words: "language locale" },
+      { key: "general-timezone", label: "time zone", where: "settings", to: dashPath(g.id, "settings"), words: "timezone time zone clock" },
+      { key: "general-color", label: "embed colour", where: "settings", to: dashPath(g.id, "settings"), words: "embed color colour accent" },
+    ];
+    for (const m of MODULES) for (const sec of SCHEMA[m.id].sections) for (const f of sec.fields) out.push({ key: `${m.id}-${f.key}`, label: f.label, where: m.name, to: toyPath(g.id, m.id), words: `${f.key} ${sec.title} ${f.hint ?? ""}` });
+    return out;
+  }, [g.id]);
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Portal>
@@ -455,6 +469,15 @@ function DashPalette({ g }: { g: SampleGuild }) {
                   <ToolboxIcon size={22} weight="bold" />
                   all toys
                 </Command.Item>
+              </Command.Group>
+              <Command.Group heading="settings" className={GROUP}>
+                {settings.map((x) => (
+                  <Command.Item key={x.key} value={`setting ${x.label} ${x.where} ${x.words}`} className={ITEM} onSelect={() => go(x.to)}>
+                    <GearSixIcon size={22} weight="bold" />
+                    {x.label}
+                    <span className="ml-auto text-[0.8rem] font-bold text-ink-soft group-data-[selected=true]:text-ink">{x.where}</span>
+                  </Command.Item>
+                ))}
               </Command.Group>
               <Command.Group heading="toys" className={GROUP}>
                 {MODULES.map((m) => {
