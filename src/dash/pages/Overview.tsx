@@ -68,7 +68,14 @@ export default function Overview() {
             {nf.format(g.members)} members, {nf.format(g.online)} online.
           </>
         }
-        right={<Chip tone={g.plus ? "sun" : "paper"}>{g.plus ? "pup+" : "free plan"}</Chip>}
+        right={
+          <div className="flex flex-wrap items-center gap-2">
+            <Link to={dashPath(g.id, "settings")} className="btn btn-sm" aria-label="change the command prefix in settings">
+              prefix <code className="font-mono">{typeof s.general.prefix === "string" ? s.general.prefix : ","}</code>
+            </Link>
+            <Chip tone={g.plus ? "sun" : "paper"}>{g.plus ? "pup+" : "free plan"}</Chip>
+          </div>
+        }
       />
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">

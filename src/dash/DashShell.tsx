@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/Button";
 import { Glyph } from "@/components/ui/Glyph";
 import { Chip } from "@/dash/kit/layout";
 import { LOOK_AFTER, SERVER_PAGES, dashPath, toyPath } from "@/dash/nav";
+import { isMac } from "@/components/shell/nav";
 import { useDash, useGuild } from "@/dash/store";
 import type { SampleGuild } from "@/dash/types";
 import { MODULES } from "@/data/modules";
@@ -171,6 +172,7 @@ function SideGroup({ title, children }: { title: string; children: ReactNode }) 
 
 function Sidebar({ g }: { g: SampleGuild }) {
   const d = useDash();
+  const { setOpen: openSearch } = usePalette();
   const settings = d.settings(g.id);
   return (
     <aside aria-label="dashboard menu" className="sticky top-4 hidden h-[calc(100dvh-2rem)] w-[18.5rem] shrink-0 self-start lg:block">
@@ -184,6 +186,15 @@ function Sidebar({ g }: { g: SampleGuild }) {
           <Chip tone="sun" className="ml-auto">dashboard</Chip>
         </div>
         <ServerSwitcher g={g} />
+        <button
+          type="button"
+          onClick={() => openSearch(true)}
+          className="mt-3 flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-2xl border-[3px] border-line bg-paper px-3 text-left text-[0.98rem] font-bold text-ink-soft shadow-[0_3px_0_var(--line)] transition-transform duration-150 ease-boing hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none"
+        >
+          <MagnifyingGlassIcon size={18} weight="bold" className="shrink-0 text-ink" />
+          <span className="min-w-0 flex-1 truncate">search</span>
+          <span aria-hidden className="kbd !text-[0.74rem]">{isMac() ? "⌘K" : "ctrl K"}</span>
+        </button>
         <nav aria-label="dashboard" className="scrollbar-none mt-4 min-h-0 flex-1 overflow-y-auto">
           <LayoutGroup id="dash-side">
             <SideGroup title="look after">
