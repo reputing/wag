@@ -11,6 +11,16 @@ export interface Release {
 /** what has shipped, newest first. Only things a visitor can open today. */
 export const RELEASES: readonly Release[] = [
   {
+    date: "2026-12-14",
+    title: "pup is here, and the dashboard is real",
+    tags: ["site", "dashboard"],
+    notes: [
+      "pup runs for real now: moderation, security, logging, welcomes, roles, tickets, levels, games, community, feeds, voice channels, custom commands and utility.",
+      "the dashboard signs you in with discord, lists the servers you manage and saves to the same place the bot reads. the sample servers are gone.",
+      "the status page reads the bot's heartbeat, and the fetch button is the real invite.",
+    ],
+  },
+  {
     date: "2026-12-11",
     title: "the control room, the docs and the embed builder",
     tags: ["dashboard", "docs", "tools"],
@@ -43,11 +53,11 @@ export interface Next {
 
 /** what is coming, in the order it is likely to land. Not a promise of dates. */
 export const NEXT: readonly Next[] = [
-  { title: "the bot itself", note: "the commands you can already browse, running for real in your server.", state: "building" },
-  { title: "sign in with discord", note: "the dashboard stops showing sample servers and opens the ones you manage.", state: "planned" },
-  { title: "the invite and the support server", note: "the fetch button becomes the real invite, and the help page gets a door to a person.", state: "at launch" },
+  { title: "every dashboard setting", note: "the toy switches and the main settings work today. the rest move from commands to the dashboard one toy at a time.", state: "building" },
+  { title: "slash commands", note: "everything you can do with the prefix, as slash commands too.", state: "planned" },
+  { title: "the support server", note: "the help page gets a door to a person.", state: "planned" },
   { title: "pup+ checkout", note: "the premium page gets a working button, and the plan attaches to a server from the dashboard.", state: "at launch" },
-  { title: "live numbers", note: "the status page and the overview chart read the real bot, not a sample.", state: "planned" },
+  { title: "music and feeds", note: "last.fm needs a key and twitch alerts need api access. youtube, reddit and bluesky feeds already work.", state: "planned" },
 ];
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"] as const;

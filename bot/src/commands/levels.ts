@@ -1,6 +1,7 @@
 import { PermissionFlagsBits as P, type Client } from "discord.js";
 import { bit, getSettings, setBit, xpAdd, xpGet, xpReset, xpSet, xpTop } from "../api.js";
 import type { Cmd, Toy } from "../types.js";
+import { dv, fillVars, on, render, snow, snows } from "../dash.js";
 import { embed, humanDuration, idFrom, onOff, parseDuration, resolveMember } from "../util.js";
 
 const M = "levels";
@@ -128,11 +129,14 @@ function register(client: Client): void {
     const s = await getSettings(msg.guildId);
     if (s.modules?.[M]?.enabled === false || !bit(s, "levels:on", true)) return;
     if (bit<string[]>(s, "xp:ignore", []).includes(msg.channelId)) return;
+    if (snows(dv(s, "levels", "noxproles", [])).some((r) => msg.member?.roles.cache.has(r))) return;
     const k = `${msg.guildId}:${msg.author.id}`;
-    if (Date.now() - (cooldown.get(k) ?? 0) < 60_000) return;
+    const wait = Number(dv(s, "levels", "cd", 60)) * 1000;
+    if (Date.now() - (cooldown.get(k) ?? 0) < wait) return;
     cooldown.set(k, Date.now());
     const boost = bit<{ mult: number; until: number }>(s, "xp:boost", { mult: 1, until: 0 });
-    const gain = Math.round((15 + Math.floor(Math.random() * 11)) * (boost.until > Date.now() ? boost.mult : 1));
+    const base = Number(dv(s, "levels", "xp", 20));
+    const gain = Math.round((base - 5 + Math.floor(Math.random() * 11)) * (boost.until > Date.now() ? boost.mult : 1));
     const after = await xpAdd(msg.guildId, msg.author.id, gain);
     const was = levelOf(after - gain);
     const now = levelOf(after);
@@ -140,8 +144,20 @@ function register(client: Client): void {
     for (const r of bit<{ lvl: number; role: string }[]>(s, "levels:roles", [])) {
       if (now >= r.lvl) await msg.member.roles.add(r.role).catch(() => null);
     }
-    const text = bit<string>(s, "levels:msg", "{user} reached level {level}!");
-    if (text) await msg.channel.send(text.replaceAll("{user}", msg.author.toString()).replaceAll("{level}", String(now))).catch(() => null);
+    const rewards = dv<{ level?: number; lvl?: number; role?: string }[]>(s, "levels", "rewards", []);
+    for (const r of rewards) {
+      const need = Number(r.level ?? r.lvl);
+      if (need && now >= need && snow(r.role)) await msg.member.roles.add(r.role as string).catch(() => null);
+    }
+    const mode = dv<string>(s, "levels", "announce", "same");
+    if (mode === "off") return;
+    const vars = { user: msg.author.toString(), "user.name": msg.author.username, level: now, xp: after };
+    const text = bit<string>(s, "levels:msg", "");
+    const built = text ? { content: fillVars(text, vars) } : render(dv(s, "levels", "lmsg", null), vars) ?? { content: fillVars("{user} reached level {level}!", vars) };
+    if (mode === "dm") return void (await msg.author.send(built).catch(() => null));
+    const where = mode === "channel" ? snow(dv(s, "levels", "lchannel", "")) : null;
+    const target = where ? await msg.guild.channels.fetch(where).catch(() => null) : msg.channel;
+    if (target?.isTextBased()) await target.send(built).catch(() => null);
   });
 }
 
@@ -150,9 +166,12 @@ let beat = 0;
 async function tick(client: Client): Promise<void> {
   if (++beat % 2) return;
   for (const g of client.guilds.cache.values()) {
+    const s = await getSettings(g.id);
+    if (s.modules?.[M]?.enabled === false || !on(s, "levels", "voice", true)) continue;
+    const rate = Number(dv(s, "levels", "voicerate", 1)) || 1;
     for (const ch of g.channels.cache.values()) {
       if (!ch.isVoiceBased() || ch.id === g.afkChannelId || ch.members.size < 2) continue;
-      for (const m of ch.members.values()) if (!m.user.bot && !m.voice.selfDeaf) await xpAdd(g.id, m.id, 1, true).catch(() => null);
+      for (const m of ch.members.values()) if (!m.user.bot && !m.voice.selfDeaf) await xpAdd(g.id, m.id, rate, true).catch(() => null);
     }
   }
 }

@@ -2,6 +2,8 @@ import { ChannelType, PermissionFlagsBits as P, type Client, type VoiceChannel }
 import { bit, getSettings, kvDel, kvGet, kvSet, setBit } from "../api.js";
 import type { Cmd, Ctx, Toy } from "../types.js";
 import { idFrom, resolveMember } from "../util.js";
+import { logChannel } from "../logging.js";
+import { dv, on } from "../dash.js";
 
 const M = "voice";
 
@@ -92,7 +94,8 @@ function register(client: Client): void {
     const vm = bit<{ hub: string; category: string } | null>(s, "voicemaster", null);
     if (vm && after.channelId === vm.hub && after.member) {
       const ch = await g.channels.create({
-        name: `${after.member.displayName}'s room`.slice(0, 90),
+        name: String(dv(s, "voice", "vname", "{user.name}'s den")).replaceAll("{user.name}", after.member.displayName).slice(0, 90),
+        userLimit: Number(dv(s, "voice", "vlimit", 0)) || 0,
         type: ChannelType.GuildVoice,
         parent: vm.category,
         permissionOverwrites: [{ id: after.member.id, allow: [P.ManageChannels, P.MoveMembers] }],
@@ -101,11 +104,11 @@ function register(client: Client): void {
       await after.member.voice.setChannel(ch).catch(() => null);
     }
     const old = before.channel;
-    if (old && old.id !== vm?.hub && old.members.size === 0 && (await kvGet(`vc:${old.id}`))) {
+    if (old && old.id !== vm?.hub && old.members.size === 0 && on(s, "voice", "vdelete", true) && (await kvGet(`vc:${old.id}`))) {
       await kvDel(`vc:${old.id}`);
       await old.delete().catch(() => null);
     }
-    const log = bit<string | null>(s, "log:voicelog", null);
+    const log = logChannel(s, "voicelog");
     if (log && before.channelId !== after.channelId && after.member) {
       const t = g.channels.cache.get(log);
       if (t?.isTextBased()) {

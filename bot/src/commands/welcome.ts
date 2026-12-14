@@ -1,6 +1,7 @@
 import { PermissionFlagsBits, type GuildMember } from "discord.js";
 import { bit, getSettings, setBit, type Settings } from "../api.js";
 import type { Cmd } from "../types.js";
+import { dv, memberVars, on, render, snow, snows } from "../dash.js";
 import { embed, idFrom } from "../util.js";
 
 const M = "welcome";
@@ -17,11 +18,16 @@ export function fill(text: string, m: GuildMember): string {
 const VARS = "{user} mention, {name} username, {server} server name, {count} member count";
 
 async function say(m: GuildMember, s: Settings, kind: "welcome" | "goodbye"): Promise<void> {
-  const ch = bit<string | null>(s, `${kind}:channel`, null);
-  const text = bit<string>(s, `${kind}:text`, kind === "welcome" ? "welcome to {server}, {user}!" : "{name} left {server}.");
+  const dashCh = snow(dv(s, "welcome", "wchannel", ""));
+  const ch = dashCh ?? bit<string | null>(s, `${kind}:channel`, null);
   if (!ch) return;
+  if (dashCh && !on(s, "welcome", kind === "welcome" ? "send" : "bye", true)) return;
   const channel = await m.guild.channels.fetch(ch).catch(() => null);
-  if (channel?.isTextBased()) await channel.send({ content: kind === "welcome" ? fill(text, m) : undefined, embeds: kind === "goodbye" ? [embed("goodbye", fill(text, m))] : [] }).catch(() => null);
+  if (!channel?.isTextBased()) return;
+  const dash = dashCh ? render(dv(s, "welcome", kind === "welcome" ? "wmsg" : "bmsg", null), memberVars(m)) : null;
+  if (dash) return void (await channel.send(dash).catch(() => null));
+  const text = bit<string>(s, `${kind}:text`, kind === "welcome" ? "welcome to {server}, {user}!" : "{name} left {server}.");
+  await channel.send({ content: kind === "welcome" ? fill(text, m) : undefined, embeds: kind === "goodbye" ? [embed("goodbye", fill(text, m))] : [] }).catch(() => null);
 }
 
 /** called by the gateway when someone joins */
@@ -29,9 +35,9 @@ export async function onJoin(m: GuildMember): Promise<void> {
   const s = await getSettings(m.guild.id);
   if (s.modules?.welcome?.enabled === false) return;
   await say(m, s, "welcome");
-  const roles = bit<string[]>(s, "autorole:roles", []);
-  const botRole = bit<string | null>(s, "autorole:bots", null);
-  const give = m.user.bot && botRole ? [botRole] : m.user.bot ? [] : roles;
+  const roles = [...new Set([...bit<string[]>(s, "autorole:roles", []), ...snows(dv(s, "roles", "autoroles", []))])];
+  const botRole = snow(dv(s, "roles", "botroles", [] as string[])[0]) ?? bit<string | null>(s, "autorole:bots", null);
+  const give = m.user.bot ? (botRole ? [botRole] : []) : roles;
   if (give.length) await m.roles.add(give).catch(() => null);
   const dm = bit<string | null>(s, "joindm", null);
   if (dm && !m.user.bot) await m.send(fill(dm, m)).catch(() => null);

@@ -779,8 +779,22 @@ export const GENERAL_DEFAULTS: Values = {
 
 /* ---------------------------------------------------------------------------- defaults */
 
+/** a fresh server has no channels or roles picked: the starting values name nothing real */
 export function fieldDefault(f: FieldDef): unknown {
-  return f.def;
+  switch (f.type) {
+    case "channel":
+    case "role":
+      return "";
+    case "channels":
+    case "roles":
+      return [];
+    case "events":
+      return Object.fromEntries(f.events.map((e) => [e.id, ""]));
+    case "rows":
+      return [];
+    default:
+      return f.def;
+  }
 }
 
 export function moduleDefaults(id: ModuleId): Values {

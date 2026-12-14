@@ -2,6 +2,7 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits as P,
 import { bit, getSettings, kvDel, kvGet, kvList, kvSet, setBit } from "../api.js";
 import type { Cmd, Toy } from "../types.js";
 import { embed, idFrom, parseDuration, humanDuration, resolveMember } from "../util.js";
+import { on } from "../dash.js";
 
 const M = "roles";
 const MR = P.ManageRoles;
@@ -176,8 +177,10 @@ function register(client: Client): void {
   });
 
   client.on("guildMemberRemove", async (m) => {
-    const sticky = bit<string[]>(await getSettings(m.guild.id), "sticky:roles", []);
-    const mine = m.roles?.cache.filter((r) => sticky.includes(r.id)).map((r) => r.id) ?? [];
+    const ss = await getSettings(m.guild.id);
+    const sticky = bit<string[]>(ss, "sticky:roles", []);
+    const all = on(ss, "roles", "sticky", false);
+    const mine = m.roles?.cache.filter((r) => r.id !== m.guild.id && !r.managed && (all || sticky.includes(r.id))).map((r) => r.id) ?? [];
     if (mine.length) await kvSet(`sticky:${m.guild.id}:${m.id}`, mine);
   });
   client.on("guildMemberAdd", async (m) => {

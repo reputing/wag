@@ -3,6 +3,7 @@ import { addCase, listCases } from "../api.js";
 import type { Cmd, Ctx } from "../types.js";
 import { clip, embed, humanDuration, idFrom, parseDuration, resolveMember, ts } from "../util.js";
 import { logTo } from "../logging.js";
+import { dv, on } from "../dash.js";
 
 const M = "guard";
 
@@ -20,6 +21,11 @@ function allowed(c: Ctx, target: GuildMember): string | null {
 
 async function record(c: Ctx, kind: string, user: string, reason: string, length?: string): Promise<number> {
   const n = await addCase({ guild: c.msg.guildId, kind, user, mod: c.msg.author.id, reason, length });
+  if (kind !== "unban" && on(c.settings, "guard", "dm", true)) {
+    const u = await c.msg.client.users.fetch(user).catch(() => null);
+    const past = kind === "ban" ? "banned from" : kind === "kick" ? "kicked from" : kind === "timeout" ? "timed out in" : "warned in";
+    if (kind !== "warn") await u?.send(`you were ${past} ${c.msg.guild.name}. ${reason || "no reason given"}${length ? ` (${length})` : ""}${kind === "ban" && dv(c.settings, "guard", "appeal", "") ? `\nappeal: ${dv(c.settings, "guard", "appeal", "")}` : ""}`).catch(() => null);
+  }
   await logTo(c.msg.guild, c.settings, "modlog", embed(`case ${n}: ${kind}`, `<@${user}> by <@${c.msg.author.id}>\n${reason || "no reason given"}${length ? `\nfor ${length}` : ""}`));
   return n;
 }
@@ -39,6 +45,8 @@ async function target(c: Ctx): Promise<GuildMember | null> {
 }
 
 const reasonFrom = (c: Ctx, skip: number) => clip(c.args.slice(skip).join(" "), 400);
+/** the dashboard can make mods give a reason */
+const needsReason = (c: Ctx, reason: string) => on(c.settings, "guard", "needreason", false) && !reason;
 
 export const moderation: Cmd[] = [
   {
@@ -52,6 +60,7 @@ export const moderation: Cmd[] = [
         if (why) return c.msg.reply(why);
       }
       const reason = reasonFrom(c, 1);
+      if (needsReason(c, reason)) return c.msg.reply("this server asks for a reason.");
       await c.msg.guild.members.ban(id, { reason: `${c.msg.author.tag}: ${reason}`, deleteMessageSeconds: 3600 });
       const n = await record(c, "ban", id, reason);
       return c.msg.reply(`banned <@${id}>. case ${n}.`);
@@ -83,9 +92,11 @@ export const moderation: Cmd[] = [
     run: async (c) => {
       const m = await target(c);
       if (!m) return;
-      const ms = parseDuration(c.args[1]);
+      const given = parseDuration(c.args[1]);
+      const ms = given ?? Number(dv(c.settings, "guard", "timeout", 600)) * 1000;
       if (!ms || ms > 28 * 86400_000) return c.msg.reply("how long? like `10m`, `2h` or `1d` (up to 28d).");
-      const reason = reasonFrom(c, 2);
+      const reason = reasonFrom(c, given ? 2 : 1);
+      if (needsReason(c, reason)) return c.msg.reply("this server asks for a reason.");
       await m.timeout(ms, `${c.msg.author.tag}: ${reason}`);
       const n = await record(c, "timeout", m.id, reason, humanDuration(ms));
       return c.msg.reply(`${m.user.tag} is in the doghouse for ${humanDuration(ms)}. case ${n}.`);

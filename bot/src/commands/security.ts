@@ -2,11 +2,14 @@ import { AuditLogEvent, ButtonBuilder, ButtonStyle, ActionRowBuilder, ChannelTyp
 import { bit, getSettings, kvDel, kvGet, kvSet, setBit } from "../api.js";
 import { logTo } from "../logging.js";
 import type { Cmd, Toy } from "../types.js";
+import { dv, on as dashOn, snows } from "../dash.js";
 import { embed, idFrom, onOff, parseDuration, humanDuration, resolveMember, ts } from "../util.js";
 
 const M = "watch";
 const SV = P.ManageGuild;
 const off = (s: { modules?: Record<string, { enabled?: boolean }> }) => s.modules?.[M]?.enabled === false;
+/** a protection is on when the command turned it on or the dashboard switch is on */
+const prot = (s: import("../api.js").Settings, cmdKey: string, dashKey: string) => bit<boolean>(s, cmdKey, false) === true || dashOn(s, M, dashKey, false);
 
 const spam = new Map<string, number[]>();
 const joins = new Map<string, number[]>();
@@ -196,12 +199,17 @@ function register(client: Client): void {
       await (msg.channel as TextChannel).send(`${msg.author}, ${why}.`).then((m) => setTimeout(() => m.delete().catch(() => null), 5000)).catch(() => null);
       await logTo(msg.guild, s, "modlog", embed("automod", `${msg.author} ${why}`));
     };
-    if (bit(s, "antiinvite", false) && /(discord\.gg|discord(app)?\.com\/invite)\/\w+/i.test(msg.content)) return strike("no invite links here");
-    const max = bit(s, "maxmentions", 0);
+    if (snows(dv(s, M, "exempt", [])).some((r) => msg.member?.roles.cache.has(r))) return;
+    const act = dv<string>(s, M, "filteract", "delete");
+    const mute = act === "timeout" ? 600_000 : 0;
+    if (dashOn(s, M, "caps", false) && msg.content.length >= 10 && msg.content.replace(/[^A-Za-z]/g, "").length >= 8 && msg.content.replace(/[^A-Z]/g, "").length / msg.content.replace(/[^A-Za-z]/g, "").length > 0.7) return strike("no shouting", mute);
+    if (dashOn(s, M, "links", false) && /https?:\/\//i.test(msg.content)) return strike("links are off here", mute);
+    if (prot(s, "antiinvite", "invites") && /(discord\.gg|discord(app)?\.com\/invite)\/\w+/i.test(msg.content)) return strike("no invite links here", mute);
+    const max = bit(s, "maxmentions", 0) || (dashOn(s, M, "mentions", false) ? Number(dv(s, M, "maxmentions", 5)) : 0);
     if (max && msg.mentions.users.size > max) return strike("too many mentions", 600_000);
-    const words = bit<string[]>(s, "filter:words", []);
+    const words = [...bit<string[]>(s, "filter:words", []), ...dv<string[]>(s, M, "badwords", []).map((w) => String(w).toLowerCase())];
     const low = msg.content.toLowerCase();
-    if (words.some((w) => low.includes(w))) return strike("that word is filtered");
+    if (words.some((w) => w && low.includes(w))) return strike("that word is filtered", mute);
     const lf = bit<{ on: boolean; allow: string[] }>(s, "filter:links", { on: false, allow: [] });
     if (lf.on) {
       for (const m of msg.content.matchAll(/https?:\/\/([^\s/]+)/gi)) {
@@ -209,7 +217,7 @@ function register(client: Client): void {
         if (!lf.allow.some((a) => host === a || host.endsWith(`.${a}`))) return strike("that link is not allowed");
       }
     }
-    if (bit(s, "antispam", false)) {
+    if (prot(s, "antispam", "spam")) {
       const k = `${msg.guildId}:${msg.author.id}`;
       const now = Date.now();
       const list = [...(spam.get(k) ?? []).filter((t) => now - t < 5000), now];
@@ -224,14 +232,14 @@ function register(client: Client): void {
   client.on("guildMemberAdd", async (m: GuildMember) => {
     const s = await getSettings(m.guild.id);
     if (off(s)) return;
-    const gate = bit(s, "joingate", 0);
+    const gate = bit(s, "joingate", 0) || (dashOn(s, M, "gate", false) ? Number(dv(s, M, "age", 3)) * 86400_000 : 0);
     if (gate && Date.now() - m.user.createdTimestamp < gate) {
       await m.send(`${m.guild.name} only lets in accounts older than ${humanDuration(gate)}. come back later.`).catch(() => null);
       await m.kick("join gate").catch(() => null);
       return logTo(m.guild, s, "modlog", embed("join gate", `turned away ${m.user.tag}`));
     }
-    if (bit(s, "antiraid", false)) {
-      const [count, secs] = bit<number[]>(s, "antiraid:t", [10, 10]) as [number, number];
+    if (prot(s, "antiraid", "raid")) {
+      const [count, secs] = (bit<number[]>(s, "antiraid:t", [Number(dv(s, M, "joins", 8)), 10]) as [number, number]);
       const now = Date.now();
       const list = [...(joins.get(m.guild.id) ?? []).filter((t) => now - t < secs * 1000), now];
       joins.set(m.guild.id, list);
@@ -246,14 +254,16 @@ function register(client: Client): void {
 
   const nuke = async (guild: Guild, type: AuditLogEvent) => {
     const s = await getSettings(guild.id);
-    if (off(s) || !bit(s, "antinuke", false)) return;
+    if (off(s) || !prot(s, "antinuke", "nuke")) return;
     const log = (await guild.fetchAuditLogs({ type, limit: 1 }).catch(() => null))?.entries.first();
     const who = log?.executor;
     if (!who || who.id === guild.ownerId || who.id === guild.client.user.id || bit<string[]>(s, "antinuke:wl", []).includes(who.id)) return;
+    const trusted = snows(dv(s, M, "trusted", []));
+    if (trusted.length && (await guild.members.fetch(who.id).catch(() => null))?.roles.cache.some((r) => trusted.includes(r.id))) return;
     const now = Date.now();
     const list = [...(nukes.get(who.id) ?? []).filter((t) => now - t < 10_000), now];
     nukes.set(who.id, list);
-    if (list.length < 3) return;
+    if (list.length < (type === AuditLogEvent.MemberBanAdd ? Number(dv(s, M, "bans", 3)) : Number(dv(s, M, "chdel", 3)))) return;
     nukes.delete(who.id);
     const m = await guild.members.fetch(who.id).catch(() => null);
     await m?.roles.set([], "antinuke").catch(() => null);

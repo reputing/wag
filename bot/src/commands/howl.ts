@@ -1,6 +1,7 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, PermissionFlagsBits as P, type Client, type TextChannel } from "discord.js";
 import { bit, getSettings, kvDel, kvGet, kvList, kvSet, setBit } from "../api.js";
 import type { Cmd, Toy } from "../types.js";
+import { dv, on, snow } from "../dash.js";
 import { embed, humanDuration, idFrom, parseDuration, ts } from "../util.js";
 
 const M = "howl";
@@ -146,9 +147,15 @@ function register(client: Client): void {
     if (u.bot) return;
     const full = r.partial ? await r.fetch().catch(() => null) : r;
     const m = full?.message.partial ? await full.message.fetch().catch(() => null) : full?.message;
-    if (!full || !m?.guild || full.emoji.name !== "⭐") return;
-    const sb = bit<{ channel: string; min: number } | null>(await getSettings(m.guild.id), "starboard", null);
-    if (!sb || full.count < sb.min || m.channelId === sb.channel) return;
+    if (!full || !m?.guild) return;
+    const s = await getSettings(m.guild.id);
+    const dashCh = snow(dv(s, "howl", "starchan", ""));
+    const emoji = dashCh ? String(dv(s, "howl", "emoji", "⭐")) : "⭐";
+    if (full.emoji.name !== emoji) return;
+    if (dashCh && !on(s, "howl", "star", true)) return;
+    if (dashCh && !on(s, "howl", "selfstar", false) && m.author?.id === u.id) return;
+    const sb = dashCh ? { channel: dashCh, min: Number(dv(s, "howl", "stars", 3)) } : bit<{ channel: string; min: number } | null>(s, "starboard", null);
+    if (!sb || (full.count ?? 0) < sb.min || m.channelId === sb.channel) return;
     if (await kvGet(`star:${m.id}`)) return;
     await kvSet(`star:${m.id}`, 1);
     const t = (await m.guild.channels.fetch(sb.channel).catch(() => null)) as TextChannel | null;

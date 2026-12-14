@@ -1,6 +1,7 @@
 import { ActionRowBuilder, AttachmentBuilder, ButtonBuilder, ButtonStyle, ChannelType, PermissionFlagsBits as P, type Client, type TextChannel } from "discord.js";
 import { bit, getSettings, kvDel, kvGet, kvSet, setBit } from "../api.js";
 import type { Cmd, Ctx, Toy } from "../types.js";
+import { dv, on, snow, snows } from "../dash.js";
 import { embed, idFrom, resolveMember } from "../util.js";
 
 const M = "tickets";
@@ -17,7 +18,8 @@ async function current(c: Ctx): Promise<{ t: T; ch: TextChannel } | null> {
   return { t, ch: c.msg.channel as TextChannel };
 }
 
-const isStaff = (c: Ctx) => c.msg.member?.permissions.has(P.ManageMessages) || bit<string | null>(c.settings, "ticket:staff", null) !== null && c.msg.member?.roles.cache.has(bit<string>(c.settings, "ticket:staff", "")) === true;
+const staffRoles = (s: import("../api.js").Settings): string[] => [...snows(dv(s, "tickets", "staff", [])), ...(snow(bit<string | null>(s, "ticket:staff", null)) ? [bit<string>(s, "ticket:staff", "")] : [])];
+const isStaff = (c: Ctx) => c.msg.member?.permissions.has(P.ManageMessages) || staffRoles(c.settings).some((r) => c.msg.member?.roles.cache.has(r)) === true;
 
 async function transcript(ch: TextChannel): Promise<AttachmentBuilder> {
   const all = [...(await ch.messages.fetch({ limit: 100 })).values()].reverse();
@@ -62,7 +64,7 @@ const commands: Cmd[] = [
   {
     name: "ticket panel", module: M, perms: SV,
     run: async (c) => {
-      const id = idFrom(c.args[0]) ?? c.msg.channelId;
+      const id = idFrom(c.args[0]) ?? snow(dv(c.settings, "tickets", "pchannel", "")) ?? c.msg.channelId;
       const ch = (await c.msg.guild.channels.fetch(id).catch(() => null)) as TextChannel | null;
       if (!ch?.isTextBased()) return c.msg.reply("which channel?");
       const row = new ActionRowBuilder<ButtonBuilder>().addComponents(new ButtonBuilder().setCustomId("ticket:open").setLabel("open a ticket").setStyle(ButtonStyle.Primary));
@@ -149,10 +151,12 @@ function register(client: Client): void {
     if (i.customId === "ticket:open") {
       const s = await getSettings(i.guildId);
       const parent = bit<string | null>(s, "ticket:category", null);
-      const staff = bit<string | null>(s, "ticket:staff", null);
-      const name = `ticket-${i.user.username}`.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 80);
-      const existing = i.guild.channels.cache.find((ch) => ch.name === name);
-      if (existing) return void i.reply({ content: `you already have one: ${existing}`, ephemeral: true });
+      const staffIds = staffRoles(s);
+      const staff = staffIds[0] ?? null;
+      const limit = Number(dv(s, "tickets", "limit", 2));
+      const open = i.guild.channels.cache.filter((ch) => ch.name.includes(`-${i.user.username.toLowerCase().replace(/[^a-z0-9]/g, "")}`) && ch.name.startsWith("ticket")).size;
+      if (open >= limit) return void i.reply({ content: `you already have ${open} open. close one first.`, ephemeral: true });
+      const name = `ticket-${i.user.username}-${Math.floor(Math.random() * 900 + 100)}`.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 80);
       const ch = await i.guild.channels.create({
         name,
         type: ChannelType.GuildText,
@@ -161,7 +165,7 @@ function register(client: Client): void {
           { id: i.guild.roles.everyone, deny: [P.ViewChannel] },
           { id: i.user.id, allow: [P.ViewChannel, P.SendMessages, P.ReadMessageHistory, P.AttachFiles] },
           { id: i.client.user.id, allow: [P.ViewChannel, P.SendMessages, P.ManageChannels] },
-          ...(staff ? [{ id: staff, allow: [P.ViewChannel, P.SendMessages, P.ReadMessageHistory] }] : []),
+          ...staffIds.map((id) => ({ id, allow: [P.ViewChannel, P.SendMessages, P.ReadMessageHistory] })),
         ],
       });
       await kvSet(`ticket:${ch.id}`, { owner: i.user.id, priority: "normal" });
