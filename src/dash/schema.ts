@@ -804,7 +804,7 @@ export function moduleDefaults(id: ModuleId): Values {
 }
 
 /** which toys start switched on in a fresh sample server */
-const ON: readonly ModuleId[] = ["guard", "watch", "trail", "welcome", "roles", "tickets", "levels"];
+const ON: readonly ModuleId[] = ["guard", "watch", "trail", "welcome", "roles", "tickets", "levels", "utility"];
 
 export function defaultSettings(): GuildSettings {
   const modules = {} as Record<ModuleId, ModuleState>;

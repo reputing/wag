@@ -19,6 +19,7 @@ import { onJoin, onLeave, welcome } from "./commands/welcome.js";
 import { logTo } from "./logging.js";
 import type { Cmd, Toy } from "./types.js";
 import { embed } from "./util.js";
+import { ALWAYS, TOY_NAMES, registry } from "./registry.js";
 
 const token = process.env.DISCORD_BOT_TOKEN;
 if (!token) throw new Error("DISCORD_BOT_TOKEN is not set");
@@ -29,6 +30,7 @@ http.createServer((_, res) => res.end("pup ok")).listen(8080);
 
 const toys: Toy[] = [{ commands: moderation }, { commands: welcome }, security, roles, tickets, levels, play, howl, feeds, music, voice, tricks, logs, utilityToy];
 const commands: Cmd[] = toys.flatMap((t) => t.commands);
+registry.cmds = commands;
 const byName = new Map<string, Cmd>();
 for (const c of commands) {
   byName.set(c.name, c);
@@ -80,7 +82,10 @@ client.on("messageCreate", async (msg: Message) => {
     const hit = match(line);
     if (!hit) return;
     const { cmd, rest } = hit;
-    if (settings.modules?.[cmd.module]?.enabled === false) return;
+    if (settings.modules?.[cmd.module]?.enabled === false && !ALWAYS.has(cmd.name)) {
+      await msg.reply(`${TOY_NAMES[cmd.module] ?? cmd.module} is switched off here. turn it on in the dashboard: https://wag.moe/dashboard/${msg.guildId}/toys/${cmd.module}`);
+      return;
+    }
     if (cmd.perms && !msg.member?.permissions.has(cmd.perms)) {
       const need = new PermissionsBitField(cmd.perms as bigint).toArray().join(", ");
       await msg.reply(`you need ${need} for that.`);

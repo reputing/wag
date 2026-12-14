@@ -1,5 +1,6 @@
 import { kvSet } from "../api.js";
 import { PermissionFlagsBits } from "discord.js";
+import { TOY_NAMES, registry } from "../registry.js";
 import type { Cmd, Toy } from "../types.js";
 import { embed, humanDuration, idFrom, memberOrSelf, parseDuration, ts } from "../util.js";
 
@@ -118,7 +119,19 @@ export const utility: Cmd[] = [
   },
   {
     name: "help", module: M,
-    run: (c) => c.msg.reply(`everything pup can do lives at https://wag.moe/commands . the prefix here is \`${c.prefix}\`.`),
+    run: async (c) => {
+      const q = c.rest.toLowerCase();
+      if (q) {
+        const hit = registry.cmds.find((x) => x.name === q || x.aliases?.includes(q));
+        if (!hit) return c.msg.reply(`no command called that. try \`${c.prefix}help\`.`);
+        return c.msg.reply({ embeds: [embed(`${c.prefix}${hit.name}`, `${TOY_NAMES[hit.module] ?? hit.module}${hit.aliases?.length ? `\naliases: ${hit.aliases.join(", ")}` : ""}\nfull details: https://wag.moe/commands`)] });
+      }
+      const by = new Map<string, string[]>();
+      for (const x of registry.cmds) by.set(x.module, [...(by.get(x.module) ?? []), x.name]);
+      const e = embed("pup", `the prefix here is \`${c.prefix}\`. \`${c.prefix}help ban\` shows one command. everything, explained: https://wag.moe/commands`);
+      for (const [mod, names] of by) e.addFields({ name: TOY_NAMES[mod] ?? mod, value: names.map((n) => `\`${n}\``).join(" ").slice(0, 1000) });
+      return c.msg.reply({ embeds: [e] });
+    },
   },
   {
     name: "weather", module: M,
